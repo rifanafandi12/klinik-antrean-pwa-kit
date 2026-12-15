@@ -1,0 +1,57 @@
+# Strategi Pengujian
+
+## 1. Prinsip
+
+Test ditulis bersamaan dengan kode. Aturan bisnis diuji sebagai unit test; alur dan otorisasi diuji sebagai feature test. Test yang membuktikan privasi (tidak ada data pribadi pada keluaran publik) wajib ada.
+
+## 2. Jenis pengujian
+
+| Jenis | Alat | Cakupan |
+|---|---|---|
+| Unit | Pest | State machine, alokasi nomor, perhitungan waktu tunggu, hash dan enkripsi |
+| Feature | Pest + database uji | Alur pendaftaran, antrean, laporan, otorisasi per peran |
+| Konkurensi | Pest + proses paralel | Alokasi nomor antrean serentak |
+| Analisis statis | Larastan | Seluruh kode aplikasi |
+| Gaya kode | Pint | Seluruh kode PHP |
+| Keamanan dependensi | composer audit, npm audit | CI |
+| PWA | Lighthouse, uji manual DevTools | Installable, offline, cache |
+| Penerimaan | UAT dengan staf klinik | Alur nyata |
+
+## 3. Test case penerimaan
+
+| TC | Skenario | Hasil yang diharapkan | Kebutuhan |
+|---|---|---|---|
+| 01 | Login petugas valid | Dashboard sesuai peran | FR-01 |
+| 02 | Registrar membuka halaman admin | 403 | NFR-01 |
+| 03 | Daftarkan pasien baru | Data minimum tersimpan; kolom sensitif terenkripsi | FR-03 |
+| 04 | 20 pendaftaran serentak pada poli sama | Nomor unik, berurutan, tanpa celah | FR-05 |
+| 05 | Ubah status menjadi dipanggil | Layar menampilkan kode tanpa data pribadi | FR-06, FR-07 |
+| 06 | Buka detail pasien | Satu entri audit tercatat | FR-09 |
+| 07 | Pasien mendaftar online | Hanya melihat tiket sendiri; token kedaluwarsa akhir hari | FR-10, FR-11 |
+| 08 | Laporan waktu tunggu | Rata-rata sesuai hitungan manual | FR-08 |
+| 09 | Backup dan restore | Data pulih utuh | NFR-02 |
+| 10 | Pilot paralel pada jam layanan | Tidak ada penundaan layanan | G-4 |
+| 11 | Transisi status tidak sah | Ditolak, data tidak berubah | BR-03 |
+| 12 | Offline pada PWA | Halaman prosedur manual, tanpa data pasien dari cache | NFR-06 |
+
+## 4. Target kualitas
+
+- Cakupan baris pada `app/Actions` dan `app/Services` sedikitnya 80 persen (ukur dan laporkan angka nyata).
+- Seluruh test lulus pada CI sebelum merge.
+- Larastan pada level yang disepakati dan dicatat; jangan diturunkan tanpa alasan.
+
+## 5. Matriks keterlacakan
+
+Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya `FR-05`). Pada rilis, hasilkan tabel kebutuhan terhadap test yang menutupinya.
+
+## 6. Catatan hasil
+
+| Tanggal | Jenis | Hasil | Catatan |
+|---|---|---|---|
+| 2026-12-15 | Feature test (Pest) | Lulus | 2 test, 6 assertion; halaman awal, locale Indonesia, dan zona waktu Asia/Jakarta |
+| 2026-12-15 | Migrasi dan seeding | Lulus | Dijalankan dengan SQLite in-memory; tidak menggunakan basis data lokal |
+| 2026-12-15 | Laravel Pint | Lulus | `php vendor/bin/pint --test` |
+| 2026-12-15 | Larastan | Lulus | `php vendor/bin/phpstan analyse --no-progress`, tanpa error |
+| 2026-12-15 | Build aset | Lulus | `npm run build` |
+| 2026-12-15 | Audit dependensi | Lulus | `composer audit` dan `npm audit --audit-level=high`, tanpa advisori |
+| 2026-12-15 | Migrasi MySQL pada CI | Belum dijalankan | Workflow memakai MySQL 8; hasil GitHub menunggu remote repositori |

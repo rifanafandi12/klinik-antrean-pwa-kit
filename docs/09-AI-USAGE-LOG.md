@@ -1,0 +1,23 @@
+# Catatan Pemakaian AI (Disclosure Log)
+
+Mata kuliah mengharapkan pemakaian AI disertai catatan pengungkapan yang jujur. Catat setiap sesi yang menghasilkan kode atau dokumen bermakna. Bagian verifikasi diisi oleh pemilik proyek berdasarkan pemeriksaan yang benar-benar dilakukan.
+
+## Aturan pengisian
+
+1. Catat pada hari yang sama.
+2. Tulis apa yang diminta, apa yang dihasilkan, dan keputusan Anda (dipakai, diubah, ditolak).
+3. Tulis cara verifikasi nyata (menjalankan test, membaca kode, menghitung ulang) dan bukti (hash commit, nama test).
+4. Jangan mengklaim persentase kontribusi yang tidak Anda ukur.
+
+## Log
+
+| No | Tanggal | Tool dan model | Prompt (ringkas) | Ringkasan output | Keputusan | Cara verifikasi | Bukti |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-15 | Codex (GPT-6) | Prompt 0: Bootstrap proyek | Kerangka Laravel 13 dengan starter kit Livewire kosong, konfigurasi MySQL, locale Indonesia, zona waktu Asia/Jakarta, CI, halaman awal, dan smoke test | Diimplementasikan untuk ditinjau; keputusan akhir pemilik belum dicatat | `php artisan test` (2 test, 6 assertion), Pint, Larastan, build aset, audit Composer/npm, migrasi SQLite in-memory | Hash commit bootstrap dicatat setelah commit |
+
+## Ringkasan akhir (diisi saat rilis)
+
+- Bagian yang paling banyak dibantu AI:
+- Bagian yang ditulis atau diubah signifikan oleh saya:
+- Kesalahan AI yang saya temukan dan perbaiki:
+- Pelajaran:

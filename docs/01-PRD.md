@@ -1,0 +1,96 @@
+# PRD: Sistem Pendaftaran dan Antrean Pasien Klinik Pratama
+
+Versi 1.0. Diturunkan dari dokumen MPTI Tahap 1 kasus K3.
+
+## 1. Ringkasan
+
+Klinik pratama di Medan masih mendaftarkan pasien dan mengatur antrean secara manual sehingga waktu tunggu tidak terkendali. Sistem web progresif (PWA) ini menyediakan pendaftaran, nomor antrean otomatis per poli, pemanggilan, layar antrean, dan laporan waktu tunggu.
+
+## 2. Tujuan dan indikator keberhasilan
+
+| Kode | Tujuan | Indikator |
+|---|---|---|
+| G-1 | Menurunkan waktu tunggu | Rata-rata waktu dari pendaftaran sampai dipanggil turun sedikitnya 30 persen dari baseline hasil observasi |
+| G-2 | Menghilangkan nomor ganda | Nol nomor antrean ganda pada satu poli per hari |
+| G-3 | Menjaga privasi | Nol insiden kebocoran; seluruh akses data pasien tercatat di audit log |
+| G-4 | Tidak mengganggu layanan | Nol jam layanan terhenti akibat peluncuran |
+
+## 3. Aktor
+
+| Aktor | Peran |
+|---|---|
+| Admin | Mengelola pengguna, poli, loket, jadwal dokter, pengaturan |
+| Petugas pendaftaran | Mencari atau mendaftarkan pasien, membuat kunjungan, membatalkan antrean |
+| Perawat/bidan | Memanggil pasien, mengubah status antrean |
+| Pimpinan | Melihat laporan (hanya baca) |
+| Pasien | Mendaftar online dan melihat status tiket sendiri |
+| Layar antrean | Perangkat tampilan publik (tanpa login pengguna) |
+
+## 4. Ruang lingkup
+
+Dalam lingkup: login dan peran, data pasien minimum, data poli dan jadwal dokter, pendaftaran kunjungan (loket dan online), nomor antrean otomatis, pemanggilan dan status, layar antrean, laporan, audit log, PWA.
+
+Di luar lingkup: rekam medis elektronik, kasir dan penagihan, integrasi BPJS/SATUSEHAT, stok obat, aplikasi mobile native, notifikasi WhatsApp berbayar, telemedisin.
+
+## 5. Kebutuhan fungsional
+
+| ID | Kebutuhan | Prioritas |
+|---|---|---|
+| FR-01 | Login, logout, dan manajemen pengguna berperan (admin, registrar, nurse, manager) | Must |
+| FR-02 | Kelola poli, loket, dan jadwal dokter | Must |
+| FR-03 | Kelola data pasien (tambah, ubah, cari berdasarkan nama, nomor pasien, atau NIK) | Must |
+| FR-04 | Daftarkan kunjungan di loket untuk poli dan tanggal tertentu | Must |
+| FR-05 | Terbitkan nomor antrean unik per poli per hari secara atomik | Must |
+| FR-06 | Pemanggilan pasien dan perubahan status (lihat state machine pada bagian 7) | Must |
+| FR-07 | Layar antrean publik: kode antrean, poli, loket; pembaruan otomatis | Must |
+| FR-08 | Laporan: rata-rata waktu tunggu per poli per hari, jumlah kunjungan, tingkat tidak hadir; ekspor CSV agregat | Must |
+| FR-09 | Audit log akses dan perubahan data pasien; halaman tinjau untuk admin | Must |
+| FR-10 | Pendaftaran online mandiri untuk hari yang sama dengan kuota per poli | Should |
+| FR-11 | Halaman tiket pasien berbasis tautan acak (kode, posisi antrean, status) | Should |
+| FR-12 | Pengaturan: jam layanan, kuota harian, batas panggil ulang, batas waktu pendaftaran online | Should |
+| FR-13 | Prioritas antrean (lansia, ibu hamil) | Could |
+
+## 6. Kebutuhan non-fungsional
+
+| ID | Kebutuhan |
+|---|---|
+| NFR-01 | Privasi: data minimum, enkripsi kolom sensitif, akses berbasis peran, audit log (lihat dokumen 04) |
+| NFR-02 | Ketersediaan selama jam layanan; backup harian terenkripsi dan prosedur restore teruji |
+| NFR-03 | Kinerja: halaman utama dan layar antrean termuat kurang dari 3 detik pada koneksi standar (target) |
+| NFR-04 | Kegunaan: antarmuka Bahasa Indonesia, pendaftaran pasien lama dalam tiga langkah atau kurang |
+| NFR-05 | Responsif pada tablet dan ponsel; dapat dipasang sebagai PWA |
+| NFR-06 | Ketahanan: prosedur manual cadangan terdokumentasi bila sistem atau internet terganggu |
+| NFR-07 | Aksesibilitas dasar: kontras memadai, navigasi keyboard, label formulir |
+| NFR-08 | Keterpeliharaan: test otomatis, Pint, Larastan, dokumentasi terbarui |
+
+## 7. Aturan bisnis
+
+- BR-01: Nomor antrean unik per (poli, tanggal), berurutan mulai 1 setiap hari. Kode tampilan: kode poli + tiga digit, contoh `UMUM-012`.
+- BR-02: Satu pasien tidak boleh memiliki dua antrean aktif pada poli dan tanggal yang sama.
+- BR-03: State machine status antrean:
+  - `waiting` -> `called` -> `serving` -> `done`
+  - `called` -> `waiting` (dipanggil ulang; maksimal 3 kali, lalu `no_show`)
+  - `waiting` atau `called` -> `cancelled` (oleh registrar)
+  - `no_show` -> `waiting` (pasien hadir kembali; oleh registrar; tercatat di audit)
+- BR-04: Perubahan status mencatat waktu: `registered_at`, `called_at` (panggilan pertama), `served_at`, `finished_at`.
+- BR-05: Waktu tunggu = `called_at` - `registered_at`. Laporan hanya menghitung tiket yang pernah dipanggil.
+- BR-06: Layar antrean dan halaman tiket tidak pernah menampilkan nama atau data pribadi.
+- BR-07: Pendaftaran online hanya untuk hari yang sama, dibatasi kuota poli dan batas jam, serta dibatasi laju (rate limit).
+- BR-08: Data pasien tidak dihapus permanen oleh pengguna biasa; gunakan soft delete. Kebijakan retensi ditetapkan bersama klinik.
+
+## 8. Kriteria penerimaan utama
+
+| Kebutuhan | Kriteria |
+|---|---|
+| FR-05 | Diberikan 20 permintaan pendaftaran serentak pada poli yang sama, seluruh nomor yang terbit unik dan berurutan tanpa celah |
+| FR-06 | Transisi status yang tidak diizinkan oleh BR-03 ditolak dengan pesan jelas dan tidak mengubah data |
+| FR-07 | Respons layar antrean tidak mengandung nama, NIK, atau nomor telepon |
+| FR-09 | Setiap pembukaan detail pasien menghasilkan satu entri audit berisi pengguna, aksi, waktu, dan ID objek |
+| FR-08 | Rata-rata waktu tunggu pada data uji sesuai hitungan manual |
+| NFR-01 | Pengguna tanpa izin menerima respons 403 pada seluruh endpoint sensitif |
+
+## 9. Asumsi dan hal yang perlu divalidasi
+
+- Jam layanan, jumlah poli, dokter, dan pengguna dikonfirmasi pada observasi awal.
+- Baseline waktu tunggu diukur sebelum peluncuran.
+- Acuan regulasi (UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi dan Permenkes No. 24 Tahun 2022 tentang Rekam Medis) perlu dikonfirmasi bersama klinik dan dosen sebelum klaim kepatuhan apa pun.

@@ -1,0 +1,62 @@
+# Sistem Pendaftaran dan Antrean Pasien Klinik Pratama
+
+Aplikasi web progresif untuk membantu pendaftaran dan pengelolaan antrean di klinik pratama. Proyek ini dibuat untuk mata kuliah IF517 Manajemen Proyek Teknologi Informasi, kasus K3, STMIK Pelita Nusantara.
+
+## Status
+
+Prompt 0 selesai: kerangka Laravel 13, halaman awal, konfigurasi dasar, dan CI. Fitur pendaftaran pasien, penerbitan antrean, autentikasi, laporan, serta PWA belum diimplementasikan.
+
+## Teknologi
+
+- Laravel 13 dan PHP 8.4 untuk pengembangan
+- MySQL 8
+- Blade, Livewire 4, Tailwind CSS 4, dan Vite
+- Pest, Laravel Pint, dan Larastan
+
+## Menjalankan secara lokal
+
+1. Siapkan PHP 8.4+, Composer, Node.js 22+, npm, dan MySQL 8.
+2. Buat basis data kosong bernama `klinik_antrean`.
+3. Instal dependensi dan salin konfigurasi lokal:
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+4. Sesuaikan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`. Jangan commit file tersebut.
+5. Jalankan migrasi dan instal dependensi aset:
+
+```bash
+php artisan migrate
+npm ci
+```
+
+6. Jalankan `php artisan serve` dan `npm run dev` pada dua terminal. Antarmuka awal tersedia di http://localhost:8000. Jangan gunakan aplikasi untuk layanan klinik sebelum alur dan kontrol keamanan yang tercantum dalam dokumen proyek selesai serta diuji.
+
+## Pengujian dan pemeriksaan
+
+```bash
+php artisan test
+./vendor/bin/pint --test
+./vendor/bin/phpstan analyse
+npm run build
+```
+
+## Dokumentasi
+
+- `AGENTS.md`: aturan kerja dan privasi
+- `docs/01-PRD.md`: kebutuhan produk dan aturan bisnis
+- `docs/02-ARCHITECTURE.md`: keputusan arsitektur
+- `docs/03-DATABASE.md`: rancangan basis data
+- `docs/04-SECURITY-PRIVACY.md`: kontrol keamanan dan privasi
+- `docs/05-PWA-SPEC.md`: spesifikasi PWA
+- `docs/06-SPRINT-PROMPTS.md`: cakupan tiap sprint
+- `docs/07-TESTING.md`: strategi pengujian
+- `docs/08-GIT-WORKFLOW.md`: cabang, commit, dan CI
+- `docs/09-AI-USAGE-LOG.md`: catatan penggunaan AI
+
+## Batasan
+
+Sistem tidak menyimpan diagnosis, resep, hasil pemeriksaan, alamat pasien, maupun rekam medis klinis. Rincian data dan kontrol yang direncanakan ada di dokumen privasi.

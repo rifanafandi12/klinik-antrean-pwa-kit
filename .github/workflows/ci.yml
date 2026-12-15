@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testing
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: testing
+          MYSQL_ROOT_PASSWORD: secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Siapkan PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instal dependensi Composer
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Siapkan konfigurasi aplikasi
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: Instal dependensi dan bangun aset
+        run: npm ci && npm run build
+
+      - name: Jalankan migrasi
+        run: php artisan migrate --seed --force
+
+      - name: Periksa gaya kode
+        run: ./vendor/bin/pint --test
+
+      - name: Jalankan analisis statis
+        run: ./vendor/bin/phpstan analyse --no-progress
+
+      - name: Jalankan test
+        run: php artisan test
+
+      - name: Audit dependensi Composer
+        run: composer audit
+
+      - name: Audit dependensi npm
+        run: npm audit --audit-level=high
