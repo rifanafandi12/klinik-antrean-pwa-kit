@@ -50,7 +50,7 @@ FR-xx / NFR-xx / BR-xx
 
 ## 4. CI (GitHub Actions)
 
-Workflow aktif ada di `.github/workflows/ci.yml` dan berjalan pada pull request serta push ke `main`. Workflow menyiapkan PHP 8.4, Node.js 22, dan MySQL 8; memasang dependensi Composer dan npm; menjalankan migrasi; membangun aset; lalu memeriksa Pint, Larastan, Pest melalui profil `phpunit.mysql.xml`, serta audit dependensi.
+Workflow aktif ada di `.github/workflows/ci.yml` dan berjalan pada pull request serta push ke `main`. Workflow menyiapkan PHP 8.4, Node.js 22, dan MySQL 8; memasang dependensi Composer dan npm; menjalankan migrasi, rollback, lalu migrasi ulang; membangun aset; lalu memeriksa Pint, Larastan, Pest melalui profil `phpunit.mysql.xml`, serta audit dependensi.
 
 Aksi GitHub dipatok ke commit SHA dan diberi komentar versi rilisnya. Perbarui SHA setelah meninjau rilis upstream, bukan hanya mengganti tag versi. Pipeline baru dapat berjalan setelah repositori diunggah ke GitHub dan workflow diaktifkan.
 

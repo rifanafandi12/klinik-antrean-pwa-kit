@@ -64,6 +64,12 @@ jobs:
       - name: Jalankan migrasi
         run: php artisan migrate --seed --force
 
+      - name: Uji rollback migrasi
+        run: php artisan migrate:rollback --force
+
+      - name: Migrasi ulang setelah rollback
+        run: php artisan migrate --seed --force
+
       - name: Periksa gaya kode
         run: ./vendor/bin/pint --test
 

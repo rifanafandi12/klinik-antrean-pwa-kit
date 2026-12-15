@@ -33,10 +33,12 @@ Salin `.env.testing.example` menjadi `.env.testing`, jalankan `php artisan key:g
 
 ```bash
 php artisan migrate --env=testing --seed --force
+php artisan migrate:rollback --env=testing --force
+php artisan migrate --env=testing --seed --force
 php vendor/bin/pest --configuration=phpunit.mysql.xml
 ```
 
-Perintah migrasi dan test diarahkan ke database khusus `klinik_antrean_test`. Profil MySQL mengatur `DB_CONNECTION=mysql`; nilai koneksi lain dibaca dari `.env.testing` atau variabel lingkungan proses. Profil SQLite bawaan tetap tersedia melalui `php artisan test`.
+Perintah migrasi dan test diarahkan ke database khusus `klinik_antrean_test`. Rollback membatalkan batch terakhir; pada database uji baru, semua migrasi yang baru diterapkan berada dalam batch tersebut. CI menguji rollback lalu menjalankan migrasi dan seeding kembali sebelum test. Perilaku batch mengikuti [dokumentasi migrasi Laravel 13](https://laravel.com/docs/13.x/migrations). Profil MySQL mengatur `DB_CONNECTION=mysql`; nilai koneksi lain dibaca dari `.env.testing` atau variabel lingkungan proses. Profil SQLite bawaan tetap tersedia melalui `php artisan test`.
 
 ## 3. Test case penerimaan
 
@@ -72,10 +74,11 @@ Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya 
 | 2026-12-15 | Feature test (Pest) | Lulus | 2 test, 6 assertion; halaman awal, locale Indonesia, dan zona waktu Asia/Jakarta |
 | 2026-12-15 | Migrasi dan seeding (SQLite) | Lulus | Pemeriksaan awal menggunakan SQLite in-memory |
 | 2026-12-15 | Migrasi dan seeding (MySQL 8.4.3) | Lulus | `php artisan migrate --env=testing --seed --force` pada MySQL temporer terisolasi; tiga migrasi awal selesai dan seeder berjalan |
+| 2026-12-15 | Rollback dan migrasi ulang (MySQL 8.4.3) | Lulus | `migrate:rollback` membatalkan tiga migrasi dan menyisakan 0 baris migrasi aktif; migrasi ulang mengembalikan ketiganya |
 | 2026-12-15 | Feature test Pest (MySQL 8.4.3) | Lulus | `php vendor/bin/pest --configuration=phpunit.mysql.xml`; 2 test, 6 assertion |
 | 2026-12-15 | Feature test Pest (SQLite) | Lulus | `php artisan test`; 2 test, 6 assertion |
 | 2026-12-15 | Laravel Pint | Lulus | `php vendor/bin/pint --test` |
 | 2026-12-15 | Larastan | Lulus | `php vendor/bin/phpstan analyse --no-progress`, tanpa error |
 | 2026-12-15 | Build aset | Lulus | `npm run build` |
 | 2026-12-15 | Audit dependensi | Lulus | `composer audit` dan `npm audit --audit-level=high`, tanpa advisori |
-| 2026-12-15 | Migrasi MySQL pada CI | Belum dijalankan | Workflow memakai MySQL 8; hasil GitHub menunggu remote repositori |
+| 2026-12-15 | CI GitHub Actions | Menunggu remote | Workflow MySQL mencakup migrate, rollback, migrate ulang, dan Pest. Urutan yang sama lulus secara lokal; tidak ada remote Git atau GitHub CLI untuk memicu hosted run |
