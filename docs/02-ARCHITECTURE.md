@@ -36,6 +36,8 @@ tests/
 
 Aturan ketergantungan: Livewire/Controller -> Actions -> Services -> Models. Model tidak memanggil Actions.
 
+Halaman master data awal (Prompt 1) memakai satu halaman Livewire yang memilih entitas dari daftar rute tetap dan memanggil Actions penyimpanan/penghapusan. Policy `MasterDataPolicy` diterapkan pada poli, loket, dokter, jadwal, dan pengaturan. Sampai Prompt 2 memasang autentikasi, middleware sementara hanya mengizinkan lingkungan `local` dan `testing`; pada `local`, middleware masuk sebagai akun admin contoh aktif agar UI dapat diperiksa. Mekanisme ini bertanda `TODO(Prompt 2)`, mengembalikan 404 pada lingkungan lain, dan wajib diganti dengan autentikasi penuh sebelum deployment.
+
 ## 3. Modul
 
 | Modul | Tanggung jawab | Kebutuhan |

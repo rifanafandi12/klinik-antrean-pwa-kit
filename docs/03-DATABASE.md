@@ -25,7 +25,7 @@ erDiagram
 | name | varchar(120) | |
 | email | varchar(190) unique | |
 | password | varchar(255) | hash bawaan Laravel |
-| role | varchar(20) | enum: admin, registrar, nurse, manager |
+| role | varchar(20) | enum: admin, registrar, nurse, manager; nilai model memakai PHP Enum `Role` |
 | is_active | boolean default true | |
 | last_login_at | timestamp null | |
 
@@ -34,7 +34,7 @@ erDiagram
 |---|---|---|
 | code | varchar(10) unique | awalan kode antrean |
 | name | varchar(100) | |
-| is_active | boolean | |
+| is_active | boolean default true | |
 | daily_quota | unsigned int null | batas pendaftaran online |
 
 ### counters (loket pemanggilan)
@@ -42,10 +42,10 @@ erDiagram
 |---|---|---|
 | name | varchar(60) | contoh: Loket 1 |
 | poli_id | fk null | |
-| is_active | boolean | |
+| is_active | boolean default true | |
 
 ### doctors dan doctor_schedules
-`doctors`: name, is_active. `doctor_schedules`: doctor_id, poli_id, day_of_week (0-6), start_time, end_time. Unik (doctor_id, poli_id, day_of_week, start_time).
+`doctors`: name, is_active. `doctor_schedules`: doctor_id, poli_id, day_of_week (0-6), start_time, end_time, is_active. Unik (doctor_id, poli_id, day_of_week, start_time).
 
 ### patients
 | Kolom | Tipe | Catatan |
@@ -115,7 +115,7 @@ Kunci primer gabungan (poli_id, queue_date). Tanpa `id`.
 Aplikasi tidak menyediakan operasi ubah atau hapus pada tabel ini. Batasi izin pengguna database bila memungkinkan.
 
 ### settings
-key (unik), value (text). Contoh: jam layanan, batas panggil ulang, batas jam pendaftaran online, kunci tampilan layar.
+`key` (varchar(100), unik), `value` (text), `is_active` (boolean default true). Contoh: jam layanan, batas panggil ulang, batas jam pendaftaran online, kunci tampilan layar.
 
 ## 3. Pengalokasi nomor antrean (pseudokode)
 
@@ -129,4 +129,4 @@ DB::transaction(attempts: 3):
 
 ## 4. Seeder
 
-Data fiktif yang jelas (nama seperti "Pasien Contoh 01"), satu akun per peran dengan kata sandi acak yang dicetak sekali ke konsol, dan poli contoh. Jangan menyalin data pasien nyata.
+Data fiktif yang jelas (nama seperti "Pasien Contoh 01"), satu akun per peran dengan kata sandi acak yang dicetak satu kali ketika akun contoh baru dibuat dari konsol lokal interaktif, dan poli/loket/dokter/jadwal contoh. Kata sandi tidak dicetak di CI. Nilai pengaturan jam layanan adalah nilai contoh, bukan jadwal resmi klinik. Jangan menyalin data pasien nyata. Seeder contoh menolak dijalankan di produksi.
