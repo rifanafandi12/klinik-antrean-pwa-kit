@@ -14,6 +14,7 @@ Mata kuliah mengharapkan pemakaian AI disertai catatan pengungkapan yang jujur. 
 | No | Tanggal | Tool dan model | Prompt (ringkas) | Ringkasan output | Keputusan | Cara verifikasi | Bukti |
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-12-15 | Codex (GPT-6) | Prompt 0: Bootstrap proyek | Kerangka Laravel 13 dengan starter kit Livewire kosong, konfigurasi MySQL, locale Indonesia, zona waktu Asia/Jakarta, CI, halaman awal, dan smoke test | Diimplementasikan untuk ditinjau; keputusan akhir pemilik belum dicatat | `php artisan test` (2 test, 6 assertion), Pint, Larastan, build aset, audit Composer/npm, migrasi SQLite in-memory | Commit bootstrap `12c63e8`; test `HomePageTest` |
+| 2 | 2026-12-15 | Codex (GPT-6) | Penutupan Prompt 0: kebijakan dependensi, PHP, dan test MySQL | Mengganti Vite Plus dengan Vite standar, menambahkan profil PHPUnit/Pest MySQL, mencatat starter kit resmi, dependensi langsung dan kebijakan PHP; migrasi serta test dijalankan pada MySQL lokal terisolasi | Perubahan diterapkan; menunggu tinjauan pemilik | Migrasi/seeding MySQL 8.4.3, Pest MySQL (2 test, 6 assertion), Pest SQLite (2 test, 6 assertion), Pint, Larastan, build dan audit npm/Composer | Commit penutupan Prompt 0 dicatat setelah commit |
 
 ## Ringkasan akhir (diisi saat rilis)
 

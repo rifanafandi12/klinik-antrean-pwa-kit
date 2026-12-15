@@ -17,6 +17,27 @@ Test ditulis bersamaan dengan kode. Aturan bisnis diuji sebagai unit test; alur 
 | PWA | Lighthouse, uji manual DevTools | Installable, offline, cache |
 | Penerimaan | UAT dengan staf klinik | Alur nyata |
 
+## 2a. Profil basis data lokal
+
+`phpunit.xml` memakai SQLite in-memory sebagai profil cepat bawaan. `phpunit.mysql.xml` menjalankan suite Pest yang sama pada MySQL, untuk memeriksa perilaku migrasi dan query pada mesin basis data proyek. CI menggunakan profil MySQL tersebut.
+
+Untuk menyiapkan profil lokal, buat database dan akun khusus pengujian pada MySQL 8. Jangan gunakan database klinik atau akun aplikasi:
+
+```sql
+CREATE DATABASE klinik_antrean_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'klinik_test'@'127.0.0.1' IDENTIFIED BY 'ganti-password-lokal';
+GRANT ALL PRIVILEGES ON klinik_antrean_test.* TO 'klinik_test'@'127.0.0.1';
+```
+
+Salin `.env.testing.example` menjadi `.env.testing`, jalankan `php artisan key:generate --env=testing`, lalu sesuaikan host, port, nama database, pengguna, dan kata sandi lokal agar cocok dengan akun MySQL tadi. Kata sandi pada contoh hanya untuk setup lokal dan harus diganti. File `.env.testing` diabaikan Git. Jalankan migrasi dan test dengan profil berikut:
+
+```bash
+php artisan migrate --env=testing --seed --force
+php vendor/bin/pest --configuration=phpunit.mysql.xml
+```
+
+Perintah migrasi dan test diarahkan ke database khusus `klinik_antrean_test`. Profil MySQL mengatur `DB_CONNECTION=mysql`; nilai koneksi lain dibaca dari `.env.testing` atau variabel lingkungan proses. Profil SQLite bawaan tetap tersedia melalui `php artisan test`.
+
 ## 3. Test case penerimaan
 
 | TC | Skenario | Hasil yang diharapkan | Kebutuhan |
@@ -49,7 +70,10 @@ Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya 
 | Tanggal | Jenis | Hasil | Catatan |
 |---|---|---|---|
 | 2026-12-15 | Feature test (Pest) | Lulus | 2 test, 6 assertion; halaman awal, locale Indonesia, dan zona waktu Asia/Jakarta |
-| 2026-12-15 | Migrasi dan seeding | Lulus | Dijalankan dengan SQLite in-memory; tidak menggunakan basis data lokal |
+| 2026-12-15 | Migrasi dan seeding (SQLite) | Lulus | Pemeriksaan awal menggunakan SQLite in-memory |
+| 2026-12-15 | Migrasi dan seeding (MySQL 8.4.3) | Lulus | `php artisan migrate --env=testing --seed --force` pada MySQL temporer terisolasi; tiga migrasi awal selesai dan seeder berjalan |
+| 2026-12-15 | Feature test Pest (MySQL 8.4.3) | Lulus | `php vendor/bin/pest --configuration=phpunit.mysql.xml`; 2 test, 6 assertion |
+| 2026-12-15 | Feature test Pest (SQLite) | Lulus | `php artisan test`; 2 test, 6 assertion |
 | 2026-12-15 | Laravel Pint | Lulus | `php vendor/bin/pint --test` |
 | 2026-12-15 | Larastan | Lulus | `php vendor/bin/phpstan analyse --no-progress`, tanpa error |
 | 2026-12-15 | Build aset | Lulus | `npm run build` |

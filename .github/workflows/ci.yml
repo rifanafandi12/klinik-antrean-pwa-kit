@@ -71,7 +71,7 @@ jobs:
         run: ./vendor/bin/phpstan analyse --no-progress
 
       - name: Jalankan test
-        run: php artisan test
+        run: php vendor/bin/pest --configuration=phpunit.mysql.xml
 
       - name: Audit dependensi Composer
         run: composer audit

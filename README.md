@@ -8,14 +8,14 @@ Prompt 0 selesai: kerangka Laravel 13, halaman awal, konfigurasi dasar, dan CI. 
 
 ## Teknologi
 
-- Laravel 13 dan PHP 8.4 untuk pengembangan
+- Laravel 13 dengan PHP runtime minimum 8.3; pengembangan dan CI memakai PHP 8.4
 - MySQL 8
 - Blade, Livewire 4, Tailwind CSS 4, dan Vite
 - Pest, Laravel Pint, dan Larastan
 
 ## Menjalankan secara lokal
 
-1. Siapkan PHP 8.4+, Composer, Node.js 22+, npm, dan MySQL 8.
+1. Siapkan PHP 8.4+, Composer, Node.js 22+, npm, dan MySQL 8. PHP 8.3 dapat digunakan untuk runtime produksi dengan dependensi pengembangan tidak dipasang (`composer install --no-dev`).
 2. Buat basis data kosong bernama `klinik_antrean`.
 3. Instal dependensi dan salin konfigurasi lokal:
 
@@ -43,6 +43,8 @@ php artisan test
 ./vendor/bin/phpstan analyse
 npm run build
 ```
+
+Profil default memakai SQLite in-memory. Untuk menguji dengan MySQL, siapkan akun dan database khusus seperti pada `docs/07-TESTING.md`, salin `.env.testing.example` menjadi `.env.testing`, jalankan `php artisan key:generate --env=testing`, lalu jalankan migrasi dan `php vendor/bin/pest --configuration=phpunit.mysql.xml`.
 
 ## Dokumentasi
 

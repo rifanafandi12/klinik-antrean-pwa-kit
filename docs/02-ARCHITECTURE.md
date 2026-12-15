@@ -58,22 +58,37 @@ Aturan ketergantungan: Livewire/Controller -> Actions -> Services -> Models. Mod
 4. **State machine.** Seluruh transisi status lewat satu kelas (`TicketStateMachine`) yang menolak transisi tidak sah. Dilarang mengubah `status` langsung dari komponen UI.
 5. **Audit.** Pencatatan lewat `AuditLogger` yang dipanggil oleh Actions, bukan tersebar di controller.
 6. **Waktu.** Simpan dalam UTC; tampilkan zona waktu Asia/Jakarta (WIB). Reset nomor harian berdasarkan tanggal lokal klinik.
-7. **Bootstrap antarmuka.** Kerangka memakai starter kit resmi `laravel/blank-livewire-starter-kit` pada revisi `3ddad619637fbf5347bbd6583de9c2384ee2521c`. Kit kosong ini menyediakan Blade, Livewire 4, Tailwind CSS 4, dan Vite tanpa scaffold autentikasi atau Flux UI; pemilihan peran dan autentikasi akan dirancang sesuai PRD pada sprint berikutnya.
+7. **Bootstrap antarmuka.** Kerangka memakai starter kit resmi Laravel [`laravel/blank-livewire-starter-kit`](https://laravel.com/docs/13.x/starter-kits) pada revisi `3ddad619637fbf5347bbd6583de9c2384ee2521c`. Kit kosong ini menyediakan Blade, Livewire 4, Tailwind CSS 4, dan Vite tanpa scaffold autentikasi atau Flux UI. Ini menjaga lingkup tetap kecil; autentikasi dan peran akan dirancang sesuai PRD pada sprint berikutnya.
 
-## 5. Dependensi yang diizinkan
+## 5. Versi PHP dan dependensi
 
-Hanya yang tercantum di AGENTS.md. Paket tambahan (misalnya paket PWA untuk Vite) dicatat pada tabel ini beserta alasan dan tanggal.
+### 5.1 Kebijakan versi PHP
 
-| Paket | Alasan | Tanggal |
+| Lingkup | Versi | Alasan |
 |---|---|---|
-| `laravel/blank-livewire-starter-kit` (template) | Kerangka resmi Blade + Livewire + Tailwind; snapshot awal `3ddad619637fbf5347bbd6583de9c2384ee2521c` | 2026-12-15 |
-| `laravel/framework`, `laravel/tinker` | Framework aplikasi; Tinker menyediakan shell Artisan untuk diagnosis lokal | 2026-12-15 |
-| `livewire/livewire`, `livewire/blaze` | Komponen reaktif berbasis Blade dan optimasi yang disediakan starter kit | 2026-12-15 |
-| `tailwindcss`, `@tailwindcss/vite`, `vite`, `vite-plus`, `laravel-vite-plugin` | Kompilasi aset antarmuka sesuai stack proyek | 2026-12-15 |
-| `@laravel/multiplex`, `@rollup/rollup-linux-x64-gnu`, `@tailwindcss/oxide-linux-x64-gnu`, `lightningcss-linux-x64-gnu` (opsional) | Integrasi proses pengembangan dan optimasi build native yang disediakan starter kit | 2026-12-15 |
-| `pestphp/pest`, `pestphp/pest-plugin-laravel` | Runner pengujian yang diwajibkan proyek | 2026-12-15 |
-| `laravel/pint`, `larastan/larastan` | Formatter dan analisis statis yang diwajibkan proyek | 2026-12-15 |
-| `fakerphp/faker`, `mockery/mockery`, `nunomaduro/collision` | Factory uji, mock pada test, dan keluaran test CLI yang mudah dibaca | 2026-12-15 |
+| Runtime produksi | PHP `>=8.3`; `composer.json` memakai `^8.3` | Batas minimum Laravel 13. Instal produksi menggunakan `composer install --no-dev`, sehingga dependensi pengembangan Pest tidak ikut dipasang. |
+| Pengembangan dan CI | PHP 8.4; dipatok di `.php-version` dan workflow CI | Pest 5 mensyaratkan PHP 8.4+. Pengembang dapat memakai versi lebih baru yang didukung dependensi, tetapi CI menetapkan 8.4 sebagai acuan bersama. |
+
+### 5.2 Dependensi langsung
+
+Daftar ini mencakup semua paket langsung yang dinyatakan di `composer.json` dan `package.json`. Paket transitif dikunci oleh `composer.lock` dan `package-lock.json`. Setiap paket tambahan di luar stack AGENTS.md memiliki alasan dan tanggal pencatatan.
+
+| Ekosistem | Paket | Kategori | Alasan | Tanggal |
+|---|---|---|---|---|
+| Composer | `laravel/blank-livewire-starter-kit` (template, bukan dependensi aplikasi) | Stack | Starter kit resmi kosong untuk Blade, Livewire, Tailwind; tanpa autentikasi atau UI tambahan. Snapshot `3ddad619637fbf5347bbd6583de9c2384ee2521c`. | 2026-12-15 |
+| Composer | `laravel/framework` | Stack | Framework aplikasi Laravel. | 2026-12-15 |
+| Composer | `livewire/livewire` | Stack | Komponen reaktif untuk antarmuka Blade. | 2026-12-15 |
+| Composer | `laravel/tinker` | Tambahan | Shell Artisan interaktif untuk diagnosis lokal; tersedia dari starter kit resmi. | 2026-12-15 |
+| Composer | `livewire/blaze` | Tambahan | Optimasi rendering komponen Livewire dari starter kit resmi; dipertahankan untuk pola daftar antrean berulang. | 2026-12-15 |
+| Composer (dev) | `pestphp/pest`, `pestphp/pest-plugin-laravel` | Stack | Runner test dan integrasi Laravel yang diwajibkan. | 2026-12-15 |
+| Composer (dev) | `laravel/pint`, `larastan/larastan` | Stack | Formatter dan analisis statis yang diwajibkan. | 2026-12-15 |
+| Composer (dev) | `fakerphp/faker` | Tambahan | Membuat data fiktif untuk factory dan test; tersedia dari starter kit resmi. | 2026-12-15 |
+| Composer (dev) | `mockery/mockery` | Tambahan | Membuat test double untuk pengujian terisolasi; tersedia dari starter kit resmi. | 2026-12-15 |
+| Composer (dev) | `nunomaduro/collision` | Tambahan | Keluaran kesalahan CLI yang terbaca saat menjalankan test dan Artisan; tersedia dari starter kit resmi. | 2026-12-15 |
+| npm | `vite`, `laravel-vite-plugin` | Stack | Build aset dan integrasi resmi Vite dengan Laravel. | 2026-12-15 |
+| npm | `tailwindcss`, `@tailwindcss/vite` | Stack | Tailwind CSS 4 melalui plugin Vite. | 2026-12-15 |
+
+Vite Plus dan alias paket `vite` ke `@voidzero-dev/vite-plus-core` dihapus pada 2026-12-15. Skrip `build` dan `dev` memakai Vite standar karena plugin resmi Laravel sudah menyediakan integrasi yang dibutuhkan. Paket opsional khusus integrasi Vite Plus (`@laravel/multiplex` dan deklarasi binary platform) juga dihapus; tidak diperlukan untuk build standar.
 
 ## 6. Lingkungan dan deployment
 
@@ -81,6 +96,7 @@ Hanya yang tercantum di AGENTS.md. Paket tambahan (misalnya paket PWA untuk Vite
 |---|---|
 | Lokal | `php artisan serve` atau Laravel Sail/Herd; MySQL lokal |
 | Produksi | VPS Linux (disarankan lokasi server di Indonesia), Nginx, PHP-FPM 8.3+, MySQL 8, HTTPS (Let's Encrypt), Supervisor untuk queue worker, cron untuk scheduler |
+| Pengembangan/CI | PHP 8.4, Composer, Node.js 22, MySQL 8 untuk migrasi dan profil test integrasi |
 
 Langkah rilis:
 
