@@ -82,8 +82,8 @@ Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya 
 | 2026-12-15 | Build aset | Lulus | `npm run build` |
 | 2026-12-15 | Audit dependensi | Lulus | `composer audit` dan `npm audit --audit-level=high`, tanpa advisori |
 | 2026-12-15 | CI GitHub Actions | Menunggu remote | Workflow MySQL mencakup migrate, rollback, migrate ulang, dan Pest. Urutan yang sama lulus secara lokal; tidak ada remote Git atau GitHub CLI untuk memicu hosted run |
-| 2026-12-15 | Feature test Pest (SQLite) | Lulus | 26 test, 310 assertion; mencakup autentikasi, throttle, otorisasi, pengguna, audit, cookie sesi, dan seed produksi |
-| 2026-12-15 | Feature test Pest (MySQL 8.4.3) | Lulus | `vendor/bin/pest --configuration=phpunit.mysql.xml`; 26 test, 310 assertion |
+| 2026-12-15 | Feature test Pest (SQLite) | Lulus | 26 test, 314 assertion; mencakup autentikasi, throttle, otorisasi, pengguna, audit, cookie sesi, dan seed produksi |
+| 2026-12-15 | Feature test Pest (MySQL 8.4.3) | Lulus | `vendor/bin/pest --configuration=phpunit.mysql.xml`; 26 test, 314 assertion |
 | 2026-12-15 | Rollback seluruh migrasi (MySQL 8.4.3) | Lulus | `php artisan migrate:rollback --step=6 --env=testing --force` membatalkan seluruh enam migrasi; `migrate --seed` menerapkan ulang dan menjalankan seeder |
-| 2026-12-15 | Pemeriksaan kode (SQLite) | Lulus | `composer ci:check`: Pint, Larastan tanpa error, 26 test dan 310 assertion |
+| 2026-12-15 | Pemeriksaan kode (SQLite) | Lulus | `composer ci:check`: Pint, Larastan tanpa error, 26 test dan 314 assertion |
 | 2026-12-15 | Build dan audit dependensi | Lulus | `npm run build`, `composer audit`, `npm audit --audit-level=high`; tidak ditemukan advisori |

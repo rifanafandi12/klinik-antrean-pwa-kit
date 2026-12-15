@@ -52,6 +52,14 @@ it('creates and updates users while auditing only safe field names', function ()
         ->and(AuditLog::query()->where('action', 'user.role_changed')->exists())->toBeTrue()
         ->and(AuditLog::query()->where('action', 'user.deactivated')->exists())->toBeTrue();
 
+    $component->call('edit', $created->id)
+        ->set('form.is_active', true)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($created->fresh()->is_active)->toBeTrue()
+        ->and(AuditLog::query()->where('action', 'user.updated')->sole()->metadata)->toBe(['fields' => ['is_active']]);
+
     foreach (AuditLog::query()->get() as $entry) {
         expect($entry->toJson())->not->toContain('staf-baru@example.test', 'Petugas Contoh Baru', 'passwordcontohpanjang');
     }

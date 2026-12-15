@@ -54,7 +54,10 @@ class UpdateUser
                 $this->auditLogger->record('user.deactivated', $actor, $user, ['is_active']);
             }
 
-            $profileFields = array_values(array_diff($dirtyFields, ['role', 'is_active']));
+            $profileFields = array_values(array_diff($dirtyFields, ['role']));
+            if ($deactivated) {
+                $profileFields = array_values(array_diff($profileFields, ['is_active']));
+            }
             if ($profileFields !== []) {
                 $this->auditLogger->record('user.updated', $actor, $user, $profileFields);
             }
