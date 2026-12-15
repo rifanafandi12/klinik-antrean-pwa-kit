@@ -6,7 +6,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -17,8 +16,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        if (app()->isProduction()) {
-            throw new RuntimeException('Seeder contoh hanya boleh dijalankan di lingkungan lokal atau pengujian.');
+        if (! in_array(config('app.env'), ['local', 'testing'], true)) {
+            $this->command?->warn('Seeder contoh hanya dijalankan pada lingkungan local atau testing.');
+
+            return;
         }
 
         $this->call([MasterDataSeeder::class, UserSeeder::class]);

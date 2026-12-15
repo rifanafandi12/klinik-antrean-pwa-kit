@@ -25,6 +25,9 @@
                     @endauth
                 </div>
                 <nav aria-label="Navigasi utama" class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                    @guest
+                        <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('login') }}">Masuk</a>
+                    @endguest
                     @can('viewAny', \App\Models\Poli::class)
                         <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('admin.master-data', ['resource' => 'poli']) }}">Poli</a>
                         <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('admin.master-data', ['resource' => 'loket']) }}">Loket</a>
@@ -32,6 +35,21 @@
                         <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('admin.master-data', ['resource' => 'jadwal-dokter']) }}">Jadwal dokter</a>
                         <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('admin.master-data', ['resource' => 'pengaturan']) }}">Pengaturan</a>
                     @endcan
+                    @can('manage-users')
+                        <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('admin.users') }}">Pengguna</a>
+                    @endcan
+                    @can('review-audit-logs')
+                        <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('admin.audit') }}">Riwayat aktivitas</a>
+                    @endcan
+                    @auth
+                        @can('change-own-password', auth()->user())
+                            <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('account.password') }}">Ubah kata sandi</a>
+                        @endcan
+                        <form method="post" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="min-h-11 rounded px-2 font-semibold text-teal-900 underline underline-offset-2 focus:outline-2 focus:outline-offset-2 focus:outline-teal-700">Keluar</button>
+                        </form>
+                    @endauth
                 </nav>
             </div>
         </header>

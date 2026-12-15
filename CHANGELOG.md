@@ -5,6 +5,8 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 ## [Unreleased]
 
 ### Added
+- Login/logout Laravel, throttle per surel dan IP, pengelolaan akun dan kata sandi, Policy/Gate per peran, audit log append-only dengan filter, perintah admin pertama untuk produksi, serta header keamanan.
+- Matriks akses awal di PRD dan kebijakan seed akun demo yang membatasi pembuatan akun ke `local` dan `testing`.
 - Skema dan model master data poli, loket, dokter, jadwal dokter, pengaturan, enum peran, factory fiktif, serta seeder idempoten dengan akun contoh untuk setiap peran.
 - CRUD master data Livewire berbahasa Indonesia dengan Policy admin, validasi, navigasi responsif dan aksesibel, serta akses sementara yang dibatasi pada local/testing sampai Prompt 2.
 - Test enum peran, otorisasi, CRUD seluruh entitas, dan idempotensi seeder.

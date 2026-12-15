@@ -12,6 +12,12 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! in_array(config('app.env'), ['local', 'testing'], true)) {
+            $this->command?->warn('Akun contoh tidak dibuat di luar lingkungan local atau testing.');
+
+            return;
+        }
+
         foreach ([
             ['name' => 'Admin Contoh', 'email' => 'admin@example.test', 'role' => Role::Admin],
             ['name' => 'Petugas Contoh', 'email' => 'registrar@example.test', 'role' => Role::Registrar],

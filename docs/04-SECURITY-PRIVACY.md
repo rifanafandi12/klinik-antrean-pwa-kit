@@ -22,7 +22,7 @@ Dokumen ini menjabarkan kontrol yang diterapkan. Ini bukan klaim kepatuhan hukum
 
 | Area | Kontrol |
 |---|---|
-| Autentikasi | Kata sandi di-hash (bawaan Laravel), kebijakan kata sandi, pembatasan percobaan login, sesi aman (`secure`, `http_only`, `same_site`), regenerasi sesi saat login |
+| Autentikasi | API autentikasi sesi bawaan Laravel (`Auth::attempt`), kata sandi di-hash oleh cast `hashed` Laravel, minimum 12 karakter, pembatasan percobaan per surel dan IP, cookie `secure` di produksi, `http_only`, `same_site=lax`, regenerasi sesi saat login |
 | Otorisasi | Policy dan Gate untuk setiap model dan aksi; test yang membuktikan 403 untuk peran tidak berhak |
 | Enkripsi data | Encrypted cast untuk telepon dan NIK; blind index HMAC dengan kunci terpisah; TLS untuk seluruh lalu lintas; backup terenkripsi |
 | Input | Form Request, validasi ketat, mass assignment dilindungi (`$fillable`), escape keluaran Blade |
@@ -36,9 +36,11 @@ Dokumen ini menjabarkan kontrol yang diterapkan. Ini bukan klaim kepatuhan hukum
 
 ## 4. Audit log
 
-Peristiwa minimum: `auth.login`, `auth.logout`, `auth.failed`, `patient.created`, `patient.viewed`, `patient.updated`, `patient.deleted`, `patient.searched`, `visit.created`, `ticket.called`, `ticket.status_changed`, `report.exported`, `user.role_changed`, `settings.changed`.
+Peristiwa minimum: `auth.login`, `auth.logout`, `auth.failed`, `patient.created`, `patient.viewed`, `patient.updated`, `patient.deleted`, `patient.searched`, `visit.created`, `ticket.called`, `ticket.status_changed`, `report.exported`, `user.created`, `user.updated`, `user.role_changed`, `user.deactivated`, `settings.changed`.
 
-Setiap entri berisi pengguna, aksi, objek, waktu, IP. Metadata tidak memuat nilai data pribadi (gunakan ID dan nama kolom yang berubah saja).
+Setiap entri berisi pengguna (boleh kosong untuk login gagal), aksi, objek, waktu, IP, dan user-agent. Metadata hanya berisi nama kolom yang diizinkan; kolom kata sandi, token, nilai pribadi, dan isi formulir tidak dicatat. Model menolak operasi update dan delete.
+
+Header keamanan awal memakai CSP dengan `frame-ancestors 'none'`, `object-src 'none'`, dan sumber skrip/gaya lokal. Kompatibilitas Livewire/Alpine memerlukan `'unsafe-inline'` dan `'unsafe-eval'`; ini adalah kompromi CSP yang dicatat dan perlu ditinjau bila konfigurasi Livewire berubah. HSTS dikirim hanya ketika `APP_ENV=production`.
 
 ## 5. Retensi dan hak subjek data
 

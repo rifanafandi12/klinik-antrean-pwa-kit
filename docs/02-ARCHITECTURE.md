@@ -36,7 +36,11 @@ tests/
 
 Aturan ketergantungan: Livewire/Controller -> Actions -> Services -> Models. Model tidak memanggil Actions.
 
-Halaman master data awal (Prompt 1) memakai satu halaman Livewire yang memilih entitas dari daftar rute tetap dan memanggil Actions penyimpanan/penghapusan. Policy `MasterDataPolicy` diterapkan pada poli, loket, dokter, jadwal, dan pengaturan. Sampai Prompt 2 memasang autentikasi, middleware sementara hanya mengizinkan lingkungan `local` dan `testing`; pada `local`, middleware masuk sebagai akun admin contoh aktif agar UI dapat diperiksa. Mekanisme ini bertanda `TODO(Prompt 2)`, mengembalikan 404 pada lingkungan lain, dan wajib diganti dengan autentikasi penuh sebelum deployment.
+Halaman master data memakai satu halaman Livewire dengan entitas dari daftar rute tetap dan memanggil Actions. Policy `MasterDataPolicy` membatasi akses ke admin aktif. Autentikasi sesi memakai API bawaan Laravel (`Auth::attempt`, guard session, `session()->regenerate()`, logout dan invalidasi sesi); dipilih karena starter kit kosong tidak menyediakan layar autentikasi dan API ini tidak memerlukan dependensi tambahan. Hash kata sandi memakai cast `hashed` Laravel. Tidak memakai Fortify karena tidak memerlukan alur autentikasi tambahan Fortify pada lingkup ini. Rujukan: [Authentication Laravel 13](https://laravel.com/docs/13.x/authentication), [Session Laravel 13](https://laravel.com/docs/13.x/session), dan [Rate Limiting Laravel 13](https://laravel.com/docs/13.x/rate-limiting).
+
+Login dibatasi terpisah per surel dan alamat IP dengan kunci cache HMAC, tanpa menyimpan pengenal mentah di cache. Cookie sesi hanya `secure` saat produksi, selalu `http_only`, dan memakai `same_site=lax`. `AuditLogger` hanya menerima daftar nama kolom yang diizinkan untuk metadata; event audit tidak menyalin input formulir. `app:create-initial-admin` membuat akun admin pertama lewat prompt kata sandi tersembunyi saat `APP_ENV=production`. Seeder akun demo hanya berjalan pada `local` atau `testing`.
+
+Policy dan Gate menerapkan matriks akses pada `docs/01-PRD.md`; Gate yang tidak terdaftar menolak akses. Halaman pengguna dan audit hanya untuk admin. Header keamanan memasang CSP dan `frame-ancestors 'none'`; CSP awal mengizinkan `'unsafe-inline'` dan `'unsafe-eval'` untuk kompatibilitas Livewire/Alpine. HSTS hanya dikirim saat produksi.
 
 ## 3. Modul
 
@@ -60,7 +64,7 @@ Halaman master data awal (Prompt 1) memakai satu halaman Livewire yang memilih e
 4. **State machine.** Seluruh transisi status lewat satu kelas (`TicketStateMachine`) yang menolak transisi tidak sah. Dilarang mengubah `status` langsung dari komponen UI.
 5. **Audit.** Pencatatan lewat `AuditLogger` yang dipanggil oleh Actions, bukan tersebar di controller.
 6. **Waktu.** Simpan dalam UTC; tampilkan zona waktu Asia/Jakarta (WIB). Reset nomor harian berdasarkan tanggal lokal klinik.
-7. **Bootstrap antarmuka.** Kerangka memakai starter kit resmi Laravel [`laravel/blank-livewire-starter-kit`](https://laravel.com/docs/13.x/starter-kits) pada revisi `3ddad619637fbf5347bbd6583de9c2384ee2521c`. Kit kosong ini menyediakan Blade, Livewire 4, Tailwind CSS 4, dan Vite tanpa scaffold autentikasi atau Flux UI. Ini menjaga lingkup tetap kecil; autentikasi dan peran akan dirancang sesuai PRD pada sprint berikutnya.
+7. **Bootstrap antarmuka.** Kerangka memakai starter kit resmi Laravel [`laravel/blank-livewire-starter-kit`](https://laravel.com/docs/13.x/starter-kits) pada revisi `3ddad619637fbf5347bbd6583de9c2384ee2521c`. Kit kosong ini menyediakan Blade, Livewire 4, Tailwind CSS 4, dan Vite tanpa scaffold autentikasi atau Flux UI. Autentikasi sesi dan halaman login dibangun memakai API bawaan Laravel sesuai lingkup PRD.
 
 ## 5. Versi PHP dan dependensi
 

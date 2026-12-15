@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-it('renders the Indonesian bootstrap home page', function (): void {
+it('renders the Indonesian home page and login link', function (): void {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('lang="id"', false)
-        ->assertSee('Kerangka awal aplikasi antrean telah siap.')
-        ->assertSee('Gunakan prosedur pendaftaran manual klinik');
+        ->assertSee('Klinik Pratama')
+        ->assertSee('Masuk menggunakan akun')
+        ->assertSee(route('login'));
 });
 
 it('uses the Indonesian locale and clinic timezone', function (): void {

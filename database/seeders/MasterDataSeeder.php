@@ -15,6 +15,12 @@ class MasterDataSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! in_array(config('app.env'), ['local', 'testing'], true)) {
+            $this->command?->warn('Data master contoh hanya dibuat pada lingkungan local atau testing.');
+
+            return;
+        }
+
         $general = Poli::query()->updateOrCreate(
             ['code' => 'UMUM'], ['name' => 'Poli Umum Contoh', 'is_active' => true, 'daily_quota' => 30],
         );

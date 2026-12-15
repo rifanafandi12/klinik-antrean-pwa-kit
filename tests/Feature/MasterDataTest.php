@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Role;
 use App\Livewire\Admin\MasterData;
+use App\Models\AuditLog;
 use App\Models\Counter;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
@@ -33,7 +34,7 @@ it('allows only an active administrator to open master data pages', function ():
     foreach ($resources as $resource) {
         $this->actingAs($inactiveAdmin)
             ->get(route('admin.master-data', ['resource' => $resource]))
-            ->assertForbidden();
+            ->assertRedirect(route('login'));
     }
 
     $admin = User::factory()->create(['role' => Role::Admin]);
@@ -104,6 +105,8 @@ it('supports create, update and delete for every master data type', function ():
         $component->call('delete', $record->id)->assertHasNoErrors();
         expect($modelClass::query()->find($record->id))->toBeNull();
     }
+
+    expect(AuditLog::query()->where('action', 'settings.changed')->exists())->toBeTrue();
 });
 
 it('rejects invalid master data values with Indonesian validation errors', function (): void {

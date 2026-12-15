@@ -112,7 +112,7 @@ Kunci primer gabungan (poli_id, queue_date). Tanpa `id`.
 | metadata | json null | tanpa data pribadi |
 | created_at | timestamp | tanpa updated_at |
 
-Aplikasi tidak menyediakan operasi ubah atau hapus pada tabel ini. Batasi izin pengguna database bila memungkinkan.
+`user_id` nullable untuk event tanpa pengguna, seperti login gagal, dan memakai `restrictOnDelete` agar akun tidak mengubah atau menghapus catatan audit. Indeks tersedia untuk aksi/waktu, pengguna/waktu, dan objek audit. Aplikasi tidak menyediakan operasi ubah atau hapus pada tabel ini; model menolak update/delete. Batasi izin pengguna database bila memungkinkan.
 
 ### settings
 `key` (varchar(100), unik), `value` (text), `is_active` (boolean default true). Contoh: jam layanan, batas panggil ulang, batas jam pendaftaran online, kunci tampilan layar.
@@ -129,4 +129,4 @@ DB::transaction(attempts: 3):
 
 ## 4. Seeder
 
-Data fiktif yang jelas (nama seperti "Pasien Contoh 01"), satu akun per peran dengan kata sandi acak yang dicetak satu kali ketika akun contoh baru dibuat dari konsol lokal interaktif, dan poli/loket/dokter/jadwal contoh. Kata sandi tidak dicetak di CI. Nilai pengaturan jam layanan adalah nilai contoh, bukan jadwal resmi klinik. Jangan menyalin data pasien nyata. Seeder contoh menolak dijalankan di produksi.
+Data fiktif yang jelas (nama seperti "Pasien Contoh 01"), satu akun per peran dengan kata sandi acak yang dicetak satu kali ketika akun contoh baru dibuat dari konsol lokal interaktif, dan poli/loket/dokter/jadwal contoh. Kata sandi tidak dicetak di CI. Nilai pengaturan jam layanan adalah nilai contoh, bukan jadwal resmi klinik. Jangan menyalin data pasien nyata. Seeder tidak membuat data atau akun contoh di produksi; admin pertama dibuat melalui perintah Artisan interaktif.

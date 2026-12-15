@@ -63,6 +63,26 @@ Di luar lingkup: rekam medis elektronik, kasir dan penagihan, integrasi BPJS/SAT
 | NFR-07 | Aksesibilitas dasar: kontras memadai, navigasi keyboard, label formulir |
 | NFR-08 | Keterpeliharaan: test otomatis, Pint, Larastan, dokumentasi terbarui |
 
+### Matriks akses peran
+
+Seluruh akses ditolak secara default. Admin aktif memiliki akses operasional ke seluruh fitur aplikasi. Pengguna nonaktif tidak dapat masuk dan tidak diberi izin oleh Policy atau Gate.
+
+| Aksi | Admin | Registrar | Nurse | Manager |
+|---|---:|---:|---:|---:|
+| Masuk, keluar, dan mengubah kata sandi sendiri | Ya | Ya | Ya | Ya |
+| Mengelola poli, loket, dokter, jadwal, dan pengaturan | Ya | Tidak | Tidak | Tidak |
+| Membuat, mengubah, mengubah peran, dan menonaktifkan akun pengguna | Ya | Tidak | Tidak | Tidak |
+| Meninjau audit log | Ya | Tidak | Tidak | Tidak |
+| Mencari dan mengelola data pasien | Ya | Ya | Tidak | Tidak |
+| Mendaftarkan kunjungan | Ya | Ya | Tidak | Tidak |
+| Melihat antrean operasional | Ya | Ya | Ya | Tidak |
+| Memanggil dan mengubah status antrean | Ya | Tidak | Ya | Tidak |
+| Membatalkan antrean | Ya | Ya | Tidak | Tidak |
+| Melihat laporan agregat | Ya | Tidak | Tidak | Ya |
+| Melihat layar antrean publik dan tiket sendiri | Ya | Ya | Ya | Ya |
+
+Daftar ini menjadi kebijakan awal berdasarkan aktor pada bagian 3. Akses data pasien tetap dicatat dan layar publik tidak menampilkan identitas pasien.
+
 ## 7. Aturan bisnis
 
 - BR-01: Nomor antrean unik per (poli, tanggal), berurutan mulai 1 setiap hari. Kode tampilan: kode poli + tiga digit, contoh `UMUM-012`.

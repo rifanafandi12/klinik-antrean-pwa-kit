@@ -4,7 +4,7 @@ Aplikasi web progresif untuk membantu pendaftaran dan pengelolaan antrean di kli
 
 ## Status
 
-Prompt 0 selesai: kerangka Laravel 13, halaman awal, konfigurasi dasar, dan CI. Fitur pendaftaran pasien, penerbitan antrean, autentikasi, laporan, serta PWA belum diimplementasikan.
+Prompt 0 sampai Prompt 2 selesai: kerangka Laravel 13, autentikasi, otorisasi peran, manajemen pengguna, audit log, dan CRUD master data. Pendaftaran pasien, penerbitan antrean, laporan, dan PWA masih dalam pengembangan.
 
 ## Teknologi
 
@@ -26,14 +26,14 @@ php artisan key:generate
 ```
 
 4. Sesuaikan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`. Jangan commit file tersebut.
-5. Jalankan migrasi dan instal dependensi aset:
+5. Jalankan migrasi, buat data contoh lokal (kata sandi acak akun baru dicetak sekali), dan instal dependensi aset:
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
 npm ci
 ```
 
-6. Jalankan `php artisan serve` dan `npm run dev` pada dua terminal. Antarmuka awal tersedia di http://localhost:8000. Jangan gunakan aplikasi untuk layanan klinik sebelum alur dan kontrol keamanan yang tercantum dalam dokumen proyek selesai serta diuji.
+6. Jalankan `php artisan serve` dan `npm run dev` pada dua terminal. Aplikasi tersedia di http://localhost:8000. Masuk memakai salah satu akun contoh yang ditampilkan saat seeding lokal. Untuk membuat admin pertama di produksi, jalankan `php artisan app:create-initial-admin` secara interaktif; seeder demo tidak membuat akun di produksi. Jangan gunakan aplikasi untuk layanan klinik sebelum alur dan kontrol keamanan yang tercantum dalam dokumen proyek selesai serta diuji.
 
 ## Pengujian dan pemeriksaan
 

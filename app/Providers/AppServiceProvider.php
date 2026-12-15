@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Enums\Role;
+use App\Models\AuditLog;
 use App\Models\Counter;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\Poli;
 use App\Models\Setting;
+use App\Models\User;
+use App\Policies\AuditLogPolicy;
 use App\Policies\MasterDataPolicy;
+use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +42,28 @@ class AppServiceProvider extends ServiceProvider
         foreach ([Poli::class, Counter::class, Doctor::class, DoctorSchedule::class, Setting::class] as $model) {
             Gate::policy($model, MasterDataPolicy::class);
         }
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
+
+        $roles = [
+            'manage-master-data' => [Role::Admin],
+            'manage-users' => [Role::Admin],
+            'review-audit-logs' => [Role::Admin],
+            'manage-patients' => [Role::Admin, Role::Registrar],
+            'register-visits' => [Role::Admin, Role::Registrar],
+            'view-queue' => [Role::Admin, Role::Registrar, Role::Nurse],
+            'call-queue' => [Role::Admin, Role::Nurse],
+            'cancel-queue' => [Role::Admin, Role::Registrar],
+            'view-reports' => [Role::Admin, Role::Manager],
+        ];
+
+        foreach ($roles as $ability => $allowedRoles) {
+            Gate::define($ability, static fn (User $user): bool => $user->is_active
+                && in_array($user->role, $allowedRoles, true));
+        }
+
+        Gate::define('change-own-password', static fn (User $user, User $target): bool => $user->is_active
+            && $user->is($target));
     }
 
     /**
@@ -50,14 +77,6 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+        Password::defaults(fn (): Password => Password::min(12));
     }
 }
