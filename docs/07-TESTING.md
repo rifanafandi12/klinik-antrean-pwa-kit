@@ -61,6 +61,8 @@ Perintah migrasi dan test diarahkan ke database khusus `klinik_antrean_test`. Ro
 | 15 | Pendaftaran online duplikat | Pasien baru tetap dibuat belum terverifikasi; pesan tidak mengungkap kecocokan NIK/telepon | FR-10 |
 | 16 | Laporan dan CSV | Agregat manual benar, no-show/batal dikecualikan dari rata-rata, formula CSV dinetralkan | FR-08 |
 | 17 | Verifikasi/gabung pasien | Hanya admin/registrar; audit tanpa nilai pribadi; benturan kunjungan aktif menggagalkan merge | FR-09, FR-10 |
+| 18 | Allowlist endpoint publik | JSON layar dan halaman tiket diuji terpisah; loket tiket hanya terlihat saat dipanggil/dilayani | FR-07, FR-11, NFR-01 |
+| 19 | Finalisasi dan laporan akhir hari | Penutupan tiket hari sebelumnya mengatur status, `active_key`, dan audit; rasio mengecualikan cancelled/belum selesai, penyebut nol tidak tersedia, hari ini sementara | FR-06, FR-08 |
 
 ## 4. Target kualitas
 
@@ -103,3 +105,6 @@ Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya 
 | 2026-12-16 | Rollback seluruh migrasi MySQL | Lulus | `php artisan migrate:rollback --env=testing --database=mysql --step=11 --force` membatalkan 11 migrasi; seluruh skema dipasang ulang dan seeder dijalankan dengan `php artisan migrate --env=testing --database=mysql --seed --force`. |
 | 2026-12-16 | Pint, Larastan, dan build Vite | Lulus | `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --no-progress`, dan `npm run build`. |
 | 2026-12-16 | Audit dependensi | Lulus | `composer audit` dan `npm audit --audit-level=high`; tanpa advisori. Tidak ada dependensi baru pada Prompt 5. |
+| 2026-12-16 | Feature test Pest (SQLite) | Lulus | `vendor/bin/pest --compact`; 107 test, 791 assertion. Dua test konkurensi MySQL dilewati pada SQLite. |
+| 2026-12-16 | Feature test Pest (MySQL 8.4.3) | Lulus | `vendor/bin/pest --configuration=phpunit.mysql.xml --compact`; 109 test, 798 assertion, termasuk laporan, allowlist tiket, penutupan otomatis, dan scheduler. |
+| 2026-12-16 | Pint, Larastan, build, dan audit dependensi | Lulus | `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --no-progress`, `npm run build`, `composer audit`, dan `npm audit --audit-level=high`; tanpa error atau advisori. |

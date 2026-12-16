@@ -40,19 +40,20 @@ class ReportCsvController extends Controller
                 return;
             }
 
-            fputcsv($stream, ['Tanggal', 'Nama poli', 'Jumlah kunjungan', 'Rata-rata waktu tunggu (menit)', 'Tingkat tidak hadir (%)', 'Jumlah tidak hadir', 'Jumlah dibatalkan']);
+            fputcsv($stream, ['Tanggal', 'Nama poli', 'Jumlah kunjungan', 'Selesai', 'Rata-rata waktu tunggu (menit)', 'Tingkat tidak hadir (%)', 'Jumlah tidak hadir', 'Jumlah dibatalkan', 'Belum selesai']);
             foreach ($rows as $row) {
                 $visitCount = $row->visitCount;
                 $noShowCount = $row->noShowCount;
-                $eligibleVisitCount = $visitCount - $row->cancelledCount;
                 fputcsv($stream, array_map($this->safeCell(...), [
-                    $row->date,
+                    $row->date.($row->isProvisional() ? ' (sementara)' : ''),
                     $row->poliName,
                     (string) $visitCount,
+                    (string) $row->doneCount,
                     $row->averageWaitSeconds === null ? '' : (string) round($row->averageWaitSeconds / 60, 1),
-                    $eligibleVisitCount <= 0 ? '0' : (string) round($noShowCount * 100 / $eligibleVisitCount, 1),
+                    $row->noShowRate() === null ? 'Tidak tersedia' : (string) round($row->noShowRate(), 1),
                     (string) $noShowCount,
                     (string) $row->cancelledCount,
+                    (string) $row->unfinishedCount,
                 ]));
             }
             fclose($stream);

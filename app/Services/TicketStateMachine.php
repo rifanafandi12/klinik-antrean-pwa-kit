@@ -12,9 +12,9 @@ class TicketStateMachine
 {
     /** @var array<string, list<TicketStatus>> */
     private const TRANSITIONS = [
-        'waiting' => [TicketStatus::Called, TicketStatus::Cancelled],
+        'waiting' => [TicketStatus::Called, TicketStatus::NoShow, TicketStatus::Cancelled],
         'called' => [TicketStatus::Waiting, TicketStatus::Serving, TicketStatus::NoShow, TicketStatus::Cancelled],
-        'serving' => [TicketStatus::Done],
+        'serving' => [TicketStatus::Done, TicketStatus::NoShow],
         'done' => [],
         'no_show' => [TicketStatus::Waiting],
         'cancelled' => [],

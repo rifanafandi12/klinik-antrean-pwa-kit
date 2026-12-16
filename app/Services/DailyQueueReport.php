@@ -39,8 +39,10 @@ class DailyQueueReport
             ->join('polis as p', 'p.id', '=', 'qt.poli_id')
             ->select('qt.queue_date', 'qt.poli_id', 'p.name as poli_name')
             ->selectRaw('COUNT(*) AS visit_count')
+            ->selectRaw("SUM(CASE WHEN qt.status = 'done' THEN 1 ELSE 0 END) AS done_count")
             ->selectRaw("SUM(CASE WHEN qt.status = 'no_show' THEN 1 ELSE 0 END) AS no_show_count")
-            ->selectRaw("SUM(CASE WHEN qt.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_count");
+            ->selectRaw("SUM(CASE WHEN qt.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_count")
+            ->selectRaw("SUM(CASE WHEN qt.status IN ('waiting', 'called', 'serving') THEN 1 ELSE 0 END) AS unfinished_count");
 
         match (DB::connection()->getDriverName()) {
             'mysql' => $query->selectRaw("AVG(CASE WHEN qt.status IN ('serving', 'done') AND qt.called_at IS NOT NULL AND qt.registered_at IS NOT NULL THEN TIMESTAMPDIFF(SECOND, qt.registered_at, qt.called_at) END) AS average_wait_seconds"),

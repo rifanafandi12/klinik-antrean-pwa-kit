@@ -14,8 +14,10 @@ final class DailyQueueReportRow
         public readonly int $poliId,
         public readonly string $poliName,
         public readonly int $visitCount,
+        public readonly int $doneCount,
         public readonly int $noShowCount,
         public readonly int $cancelledCount,
+        public readonly int $unfinishedCount,
         public readonly ?float $averageWaitSeconds,
     ) {}
 
@@ -26,12 +28,15 @@ final class DailyQueueReportRow
         $poliId = $values['poli_id'] ?? null;
         $poliName = $values['poli_name'] ?? null;
         $visitCount = $values['visit_count'] ?? null;
+        $doneCount = $values['done_count'] ?? null;
         $noShowCount = $values['no_show_count'] ?? null;
         $cancelledCount = $values['cancelled_count'] ?? null;
+        $unfinishedCount = $values['unfinished_count'] ?? null;
         $averageWaitSeconds = $values['average_wait_seconds'] ?? null;
 
         if (! is_string($date) || ! is_numeric($poliId) || ! is_string($poliName)
-            || ! is_numeric($visitCount) || ! is_numeric($noShowCount) || ! is_numeric($cancelledCount)
+            || ! is_numeric($visitCount) || ! is_numeric($doneCount) || ! is_numeric($noShowCount)
+            || ! is_numeric($cancelledCount) || ! is_numeric($unfinishedCount)
             || ($averageWaitSeconds !== null && ! is_numeric($averageWaitSeconds))) {
             throw new UnexpectedValueException('Hasil agregasi laporan tidak sesuai format.');
         }
@@ -41,9 +46,23 @@ final class DailyQueueReportRow
             (int) $poliId,
             $poliName,
             (int) $visitCount,
+            (int) $doneCount,
             (int) $noShowCount,
             (int) $cancelledCount,
+            (int) $unfinishedCount,
             $averageWaitSeconds === null ? null : (float) $averageWaitSeconds,
         );
+    }
+
+    public function noShowRate(): ?float
+    {
+        $denominator = $this->doneCount + $this->noShowCount;
+
+        return $denominator === 0 ? null : $this->noShowCount * 100 / $denominator;
+    }
+
+    public function isProvisional(): bool
+    {
+        return $this->date === now('Asia/Jakarta')->toDateString();
     }
 }

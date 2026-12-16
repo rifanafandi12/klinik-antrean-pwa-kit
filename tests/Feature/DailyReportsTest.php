@@ -58,17 +58,58 @@ it('[FR-08] aggregates daily counts and wait averages without no-show or cancell
     reportTicket($poli, 2, TicketStatus::Serving, 30, $date);
     reportTicket($poli, 3, TicketStatus::NoShow, 90, $date);
     reportTicket($poli, 4, TicketStatus::Cancelled, 120, $date);
+    reportTicket($poli, 5, TicketStatus::Waiting, 150, $date);
+    reportTicket($poli, 6, TicketStatus::Called, 180, $date);
 
     $row = app(DailyQueueReport::class)->forPeriod($date, $date)->sole();
-    expect($row->visitCount)->toBe(4)
+    expect($row->visitCount)->toBe(6)
+        ->and($row->doneCount)->toBe(1)
         ->and($row->noShowCount)->toBe(1)
         ->and($row->cancelledCount)->toBe(1)
+        ->and($row->unfinishedCount)->toBe(3)
+        ->and($row->noShowRate())->toBe(50.0)
+        ->and($row->isProvisional())->toBeTrue()
         ->and($row->averageWaitSeconds)->toBeGreaterThanOrEqual(1349)
         ->and($row->averageWaitSeconds)->toBeLessThanOrEqual(1351)
         ->and(json_encode($row))->not->toContain('DATA-PRIBADI-REPORT-SENTINEL', '1234567890123456', '+6281234567890');
 
     $manager = User::factory()->create(['role' => Role::Manager]);
-    Livewire::actingAs($manager)->test(DailyReports::class)->assertSee('33,3%');
+    Livewire::actingAs($manager)->test(DailyReports::class)
+        ->assertSee('50,0%')
+        ->assertSee($date)
+        ->assertSee('(sementara)')
+        ->assertSee('Belum selesai');
+});
+
+it('[FR-08] excludes cancelled and unfinished tickets and reports an unavailable rate when the denominator is zero', function (): void {
+    $today = now('Asia/Jakarta')->toDateString();
+    $yesterday = now('Asia/Jakarta')->subDay()->toDateString();
+    $poli = Poli::factory()->create(['name' => 'Poli Contoh Rasio']);
+    reportTicket($poli, 1, TicketStatus::Cancelled, 10, $today);
+    reportTicket($poli, 2, TicketStatus::Waiting, 20, $today);
+    reportTicket($poli, 3, TicketStatus::Called, 30, $today);
+    reportTicket($poli, 4, TicketStatus::Serving, 40, $today);
+    reportTicket($poli, 1, TicketStatus::Done, 10, $yesterday);
+
+    $todayRow = app(DailyQueueReport::class)->forPeriod($today, $today)->sole();
+    $yesterdayRow = app(DailyQueueReport::class)->forPeriod($yesterday, $yesterday)->sole();
+    expect($todayRow->noShowRate())->toBeNull()
+        ->and($todayRow->unfinishedCount)->toBe(3)
+        ->and($todayRow->cancelledCount)->toBe(1)
+        ->and($todayRow->isProvisional())->toBeTrue()
+        ->and($yesterdayRow->noShowRate())->toBe(0.0)
+        ->and($yesterdayRow->isProvisional())->toBeFalse();
+
+    $manager = User::factory()->create(['role' => Role::Manager]);
+    Livewire::actingAs($manager)->test(DailyReports::class)
+        ->assertSee('Tidak tersedia')
+        ->assertSee($today)
+        ->assertSee('(sementara)')
+        ->set('from', $yesterday)
+        ->set('to', $yesterday)
+        ->call('updateRange')
+        ->assertSee($yesterday)
+        ->assertDontSee($yesterday.' (sementara)');
 });
 
 it('[FR-08/NFR-01] permits reports to admin and manager only', function (): void {
@@ -90,14 +131,18 @@ it('[FR-08] exports aggregated CSV with formula-leading values neutralized and r
     reportTicket($poli, 1, TicketStatus::Done, 15, $date);
     reportTicket($poli, 2, TicketStatus::NoShow, 90, $date);
     reportTicket($poli, 3, TicketStatus::Cancelled, 120, $date);
+    reportTicket($poli, 4, TicketStatus::Waiting, 150, $date);
 
     $response = $this->actingAs($admin)->get(route('reports.export', ['from' => $date, 'to' => $date]));
     $response->assertOk()->assertDownload('laporan-antrean-'.$date.'-'.$date.'.csv');
     $csv = $response->streamedContent();
     $rows = array_map('str_getcsv', preg_split('/\r?\n/', trim($csv)) ?: []);
 
-    expect($rows[1][1])->toBe("'=SUM(1,1)")
-        ->and($rows[1][4])->toBe('50')
+    expect($rows[1][0])->toBe($date.' (sementara)')
+        ->and($rows[1][1])->toBe("'=SUM(1,1)")
+        ->and($rows[1][5])->toBe('50')
+        ->and($rows[1][7])->toBe('1')
+        ->and($rows[1][8])->toBe('1')
         ->and($csv)->not->toContain('DATA-PRIBADI-REPORT-SENTINEL', '1234567890123456', '+6281234567890')
         ->and(AuditLog::query()->where('action', 'report.exported')->count())->toBe(1)
         ->and(AuditLog::query()->where('action', 'report.exported')->sole()->metadata)->toBe(['fields' => ['report_period']]);

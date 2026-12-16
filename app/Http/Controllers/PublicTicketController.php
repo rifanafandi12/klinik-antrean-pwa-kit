@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\TicketStatus;
 use App\Models\QueueTicket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,7 +26,7 @@ class PublicTicketController extends Controller
 
         $today = now('Asia/Jakarta')->toDateString();
         $ticket = QueueTicket::query()
-            ->with('poli:id,name')
+            ->with(['poli:id,name', 'counter:id,name'])
             ->where('public_token', $token)
             ->whereDate('queue_date', $today)
             ->first();
@@ -46,6 +47,9 @@ class PublicTicketController extends Controller
             'poliName' => $ticket->poli->name,
             'status' => $ticket->status->label(),
             'ahead' => $ahead,
+            'counterName' => in_array($ticket->status, [TicketStatus::Called, TicketStatus::Serving], true)
+                ? $ticket->counter?->name
+                : null,
         ])->header('Cache-Control', 'no-store, private')
             ->header('Referrer-Policy', 'no-referrer');
     }

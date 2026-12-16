@@ -50,7 +50,7 @@ Seluruh perintah di atas harus lulus sebelum tugas dinyatakan selesai.
 1. Jangan menyimpan data medis klinis (diagnosis, resep, hasil pemeriksaan). Di luar lingkup.
 2. Data pasien minimum: nama, tanggal lahir, jenis kelamin (opsional), nomor telepon, NIK (opsional). Tidak ada kolom alamat.
 3. Nomor telepon dan NIK disimpan terenkripsi (encrypted cast) dengan kolom hash (HMAC) untuk pencarian.
-4. Layar antrean publik dan halaman tiket hanya menampilkan kode antrean, nama poli, dan nama loket. Tanpa nama pasien.
+4. Layar antrean publik hanya menampilkan kode antrean, nama poli, dan nama loket. Halaman tiket pasien berbasis token acak menampilkan kode antrean, nama poli, status, jumlah antrean di depan, dan nama loket hanya saat status dipanggil atau dilayani. Tanpa nama pasien.
 5. Setiap pembacaan, perubahan, dan ekspor data pasien tercatat di audit log (tanpa menyimpan nilai data pribadi di log).
 6. Jangan menulis data pribadi ke log aplikasi, pesan error, atau URL.
 7. Service worker tidak boleh men-cache halaman atau respons yang memuat data pasien.

@@ -16,6 +16,33 @@ use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
+/** @return array<string, string> */
+function publicTicketAllowedFields(string $html): array
+{
+    $previousErrorMode = libxml_use_internal_errors(true);
+    $document = new DOMDocument;
+    $document->loadHTML($html, LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previousErrorMode);
+
+    $xpath = new DOMXPath($document);
+    $nodes = $xpath->query('//*[@data-ticket-allowlist]/*[@data-ticket-field]');
+    $fields = [];
+
+    foreach ($nodes ?: [] as $node) {
+        if (! $node instanceof DOMElement) {
+            continue;
+        }
+
+        $value = $xpath->query('./dd', $node)?->item(0);
+        if ($value !== null) {
+            $fields[$node->getAttribute('data-ticket-field')] = trim($value->textContent);
+        }
+    }
+
+    return $fields;
+}
+
 function publicFixtureTicket(Poli $poli, int $number, TicketStatus $status, string $date, ?Counter $counter = null): QueueTicket
 {
     $patient = Patient::factory()->create([
@@ -49,7 +76,7 @@ function publicFixtureTicket(Poli $poli, int $number, TicketStatus $status, stri
     ]);
 }
 
-it('[FR-07/NFR-01] returns only the three approved display fields and rejects an invalid screen key', function (): void {
+it('[FR-07/NFR-01] display JSON has its own strict field allow-list and rejects an invalid screen key', function (): void {
     $poli = Poli::factory()->create(['name' => 'Poli Contoh Publik']);
     $counter = Counter::factory()->create(['poli_id' => $poli->id, 'name' => 'Loket Contoh Publik']);
     $ticket = publicFixtureTicket($poli, 1, TicketStatus::Called, now('Asia/Jakarta')->toDateString(), $counter);
@@ -83,7 +110,35 @@ it('[FR-11/NFR-01] serves a minimal ticket and gives the same response for wrong
 
     $valid = $this->get(route('public.ticket', $current->public_token));
     $valid->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertSee($current->code)->assertSee('Poli Contoh Tiket')->assertSee('Menunggu')->assertSee('1');
+    expect(publicTicketAllowedFields($valid->getContent()))->toBe([
+        'code' => $current->code,
+        'poli' => 'Poli Contoh Tiket',
+        'status' => 'Menunggu',
+        'ahead' => '1',
+    ]);
     expect($valid->getContent())->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03', $ahead->public_token);
+
+    $counter = Counter::factory()->create(['poli_id' => $poli->id, 'name' => 'Loket Contoh Tiket']);
+    $called = publicFixtureTicket($poli, 3, TicketStatus::Called, $today, $counter);
+    $serving = publicFixtureTicket($poli, 4, TicketStatus::Serving, $today, $counter);
+    $calledPage = $this->get(route('public.ticket', $called->public_token))->assertOk();
+    $servingPage = $this->get(route('public.ticket', $serving->public_token))->assertOk();
+
+    expect(publicTicketAllowedFields($calledPage->getContent()))->toBe([
+        'code' => $called->code,
+        'poli' => 'Poli Contoh Tiket',
+        'status' => 'Dipanggil',
+        'ahead' => '2',
+        'counter' => 'Loket Contoh Tiket',
+    ])->and(publicTicketAllowedFields($servingPage->getContent()))->toBe([
+        'code' => $serving->code,
+        'poli' => 'Poli Contoh Tiket',
+        'status' => 'Sedang dilayani',
+        'ahead' => '3',
+        'counter' => 'Loket Contoh Tiket',
+    ]);
+    expect($calledPage->getContent())->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03')
+        ->and($servingPage->getContent())->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03');
 
     $wrong = $this->get(route('public.ticket', str_repeat('z', 40)));
     $this->travelTo(now('Asia/Jakarta')->addDay()->startOfDay());

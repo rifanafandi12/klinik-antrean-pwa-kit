@@ -28,29 +28,30 @@
                     <th scope="col" class="px-4 py-3 font-semibold">Tanggal</th>
                     <th scope="col" class="px-4 py-3 font-semibold">Poli</th>
                     <th scope="col" class="px-4 py-3 font-semibold">Kunjungan</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Selesai</th>
                     <th scope="col" class="px-4 py-3 font-semibold">Rata-rata tunggu</th>
                     <th scope="col" class="px-4 py-3 font-semibold">Tidak hadir</th>
                     <th scope="col" class="px-4 py-3 font-semibold">Dibatalkan</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Belum selesai</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
                 @forelse ($rows as $row)
-                    @php($count = $row->visitCount)
-                    @php($noShow = $row->noShowCount)
-                    @php($eligibleVisitCount = $count - $row->cancelledCount)
                     <tr>
-                        <td class="px-4 py-3">{{ $row->date }}</td>
+                        <td class="px-4 py-3">{{ $row->date }}@if ($row->isProvisional()) <span class="font-semibold text-amber-900">(sementara)</span>@endif</td>
                         <td class="px-4 py-3">{{ $row->poliName }}</td>
-                        <td class="px-4 py-3">{{ $count }}</td>
-                        <td class="px-4 py-3">{{ $row->averageWaitSeconds === null ? '—' : number_format($row->averageWaitSeconds / 60, 1, ',', '.').' menit' }}</td>
-                        <td class="px-4 py-3">{{ $noShow }} ({{ $eligibleVisitCount <= 0 ? '0' : number_format($noShow * 100 / $eligibleVisitCount, 1, ',', '.').'%' }})</td>
+                        <td class="px-4 py-3">{{ $row->visitCount }}</td>
+                        <td class="px-4 py-3">{{ $row->doneCount }}</td>
+                        <td class="px-4 py-3">{{ $row->averageWaitSeconds === null ? 'Tidak tersedia' : number_format($row->averageWaitSeconds / 60, 1, ',', '.').' menit' }}</td>
+                        <td class="px-4 py-3">{{ $row->noShowCount }} ({{ $row->noShowRate() === null ? 'Tidak tersedia' : number_format($row->noShowRate(), 1, ',', '.').'%' }})</td>
                         <td class="px-4 py-3">{{ $row->cancelledCount }}</td>
+                        <td class="px-4 py-3">{{ $row->unfinishedCount }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-700">Belum ada data pada rentang tanggal ini.</td></tr>
+                    <tr><td colspan="8" class="px-4 py-8 text-center text-slate-700">Belum ada data pada rentang tanggal ini.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-    <p class="text-sm text-slate-700">Tiket tidak hadir dan dibatalkan dihitung terpisah dan tidak masuk rata-rata. Tingkat tidak hadir membagi jumlah no-show dengan seluruh kunjungan selain yang dibatalkan. Rentang laporan dibatasi maksimal 92 hari.</p>
+    <p class="text-sm text-slate-700">Tingkat tidak hadir dihitung dari jumlah no-show dibagi jumlah tiket selesai dan no-show. Tiket dibatalkan dan belum selesai tidak masuk pembilang atau penyebut. Hari ini ditandai sementara sampai layanan ditutup. Rentang laporan dibatasi maksimal 92 hari.</p>
 </section>
