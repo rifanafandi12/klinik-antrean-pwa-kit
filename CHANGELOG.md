@@ -5,6 +5,8 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 ## [Unreleased]
 
 ### Added
+- Penerbitan tiket antrean atomik berbasis tanggal layanan WIB, state machine status tunggal, aksi panggil/panggil ulang/layani/selesai/batal/pulihkan, pencatatan timestamp dan audit, papan antrean Livewire minim data, serta seeder antrean fiktif lokal/testing.
+- Test tabel transisi penuh, siklus dan otorisasi antrean, pemulihan no-show dengan pemeriksaan kunjungan aktif, pergantian tanggal WIB, serta alokasi serentak 20 proses pada MySQL.
 - Migrasi dan model pasien serta kunjungan, nomor pasien acak, pencarian melalui HMAC, enkripsi nomor identitas, formulir dan halaman detail terlindungi, pencatatan consent, serta pencegahan kunjungan ganda lintas MySQL/SQLite.
 - Actions pasien/kunjungan, pembatasan akses untuk nurse dan manager, test privasi, serta opsi `PATIENT_HASH_KEY` tanpa nilai rahasia.
 - Login/logout Laravel, throttle per surel dan IP, pengelolaan akun dan kata sandi, Policy/Gate per peran, audit log append-only dengan filter, perintah admin pertama untuk produksi, serta header keamanan.

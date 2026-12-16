@@ -22,6 +22,6 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $this->call([MasterDataSeeder::class, UserSeeder::class]);
+        $this->call([MasterDataSeeder::class, UserSeeder::class, QueueDemoSeeder::class]);
     }
 }

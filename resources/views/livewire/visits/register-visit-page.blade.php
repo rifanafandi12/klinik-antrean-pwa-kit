@@ -14,7 +14,6 @@
     @if ($notice !== '')
         <div role="status" class="rounded-md border border-green-700 bg-green-50 p-4 text-green-950">
             <p class="font-semibold">{{ $notice }}</p>
-            <p class="mt-1">Nomor antrean akan tersedia setelah fitur pengelolaan antrean diaktifkan.</p>
         </div>
     @endif
 

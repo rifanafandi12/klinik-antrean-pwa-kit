@@ -194,7 +194,9 @@ class MasterData extends Component
                 'start_time' => ['required', 'date_format:H:i'],
                 'end_time' => ['required', 'date_format:H:i', 'after:form.start_time'],
                 'key' => ['required', 'string', 'max:100', Rule::unique('settings', 'key')->ignore($this->recordId)],
-                'value' => ['required', 'string', 'max:5000'],
+                'value' => $this->resource === 'pengaturan' && ($this->form['key'] ?? null) === 'max_recall'
+                    ? ['required', 'integer', 'between:1,255']
+                    : ['required', 'string', 'max:5000'],
                 'is_active' => ['boolean'],
                 default => ['required', 'string'],
             };

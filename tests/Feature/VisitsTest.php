@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\Queue\CancelTicket;
 use App\Actions\Visits\RegisterVisit;
 use App\Enums\Role;
 use App\Exceptions\ActiveVisitAlreadyExistsException;
@@ -27,6 +28,7 @@ it('[FR-04/FR-09/NFR-01] registers a visit with privacy consent and audits the c
 
     expect($visit->source->value)->toBe('counter')
         ->and($visit->active_key)->toBe(Visit::activeKeyFor($patient->id, $poli->id, now()->toDateString()))
+        ->and($visit->ticket()->exists())->toBeTrue()
         ->and($patient->fresh()->consent_at)->not->toBeNull()
         ->and(AuditLog::query()->where('action', 'visit.created')->sole()->auditable_id)->toBe($visit->id);
 });
@@ -44,7 +46,7 @@ it('[BR-02] prevents a second active visit for the same patient, poli and date, 
     expect(fn () => $register($patient->id, $poli->id, null, $date, true, $registrar))
         ->toThrow(ActiveVisitAlreadyExistsException::class);
 
-    $first->forceFill(['cancelled_at' => now(), 'active_key' => null])->save();
+    app(CancelTicket::class)($first->ticket()->firstOrFail(), $registrar);
     $second = $register($patient->id, $poli->id, null, $date, true, $registrar);
 
     expect($second->id)->not->toBe($first->id)

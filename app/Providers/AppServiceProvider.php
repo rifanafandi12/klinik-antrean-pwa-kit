@@ -11,12 +11,14 @@ use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\Patient;
 use App\Models\Poli;
+use App\Models\QueueTicket;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\Visit;
 use App\Policies\AuditLogPolicy;
 use App\Policies\MasterDataPolicy;
 use App\Policies\PatientPolicy;
+use App\Policies\QueueTicketPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\VisitPolicy;
 use Carbon\CarbonImmutable;
@@ -50,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(Patient::class, PatientPolicy::class);
         Gate::policy(Visit::class, VisitPolicy::class);
+        Gate::policy(QueueTicket::class, QueueTicketPolicy::class);
 
         $roles = [
             'manage-master-data' => [Role::Admin],
@@ -61,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
             'view-queue' => [Role::Admin, Role::Registrar, Role::Nurse],
             'call-queue' => [Role::Admin, Role::Nurse],
             'cancel-queue' => [Role::Admin, Role::Registrar],
+            'restore-no-show' => [Role::Admin, Role::Registrar],
             'view-reports' => [Role::Admin, Role::Manager],
         ];
 

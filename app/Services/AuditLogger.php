@@ -14,7 +14,9 @@ class AuditLogger
     private const SAFE_FIELD_NAMES = [
         'name', 'email', 'role', 'is_active', 'code', 'daily_quota', 'poli_id',
         'doctor_id', 'day_of_week', 'start_time', 'end_time', 'value', 'full_name',
-        'birth_date', 'sex', 'phone', 'nik', 'consent_at', 'patient_id', 'visit_date', 'source',
+        'birth_date', 'sex', 'phone', 'nik', 'consent_at', 'visit_date', 'source',
+        'queue_date', 'number', 'code', 'status', 'priority', 'call_count', 'counter_id',
+        'registered_at', 'called_at', 'served_at', 'finished_at',
     ];
 
     /** @param list<string> $changedFields */

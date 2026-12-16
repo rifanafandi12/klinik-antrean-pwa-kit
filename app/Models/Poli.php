@@ -36,4 +36,10 @@ class Poli extends Model
     {
         return $this->hasMany(DoctorSchedule::class);
     }
+
+    /** @return HasMany<QueueTicket, $this> */
+    public function queueTickets(): HasMany
+    {
+        return $this->hasMany(QueueTicket::class);
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Visits;
 
+use App\Actions\Queue\IssueTicket;
 use App\Enums\VisitSource;
 use App\Exceptions\ActiveVisitAlreadyExistsException;
 use App\Models\Doctor;
@@ -13,6 +14,7 @@ use App\Models\Poli;
 use App\Models\User;
 use App\Models\Visit;
 use App\Services\AuditLogger;
+use App\Services\TicketNumberAllocator;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +23,11 @@ use InvalidArgumentException;
 
 class RegisterVisit
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly IssueTicket $issueTicket,
+        private readonly TicketNumberAllocator $numberAllocator,
+    ) {}
 
     public function __invoke(
         int $patientId,
@@ -50,6 +56,9 @@ class RegisterVisit
         $dayOfWeek = $date->dayOfWeek;
         $activeKey = Visit::activeKeyFor($patientId, $poliId, $visitDate);
 
+        Poli::query()->whereKey($poliId)->where('is_active', true)->firstOrFail();
+        $this->numberAllocator->prepareCounter($poliId, $visitDate);
+
         try {
             return DB::transaction(function () use (
                 $activeKey,
@@ -66,8 +75,7 @@ class RegisterVisit
                 if (Visit::query()
                     ->where('patient_id', $patientId)
                     ->where('poli_id', $poliId)
-                    ->where('visit_date', $visitDate)
-                    ->whereNull('cancelled_at')
+                    ->where('active_key', $activeKey)
                     ->exists()) {
                     throw new ActiveVisitAlreadyExistsException;
                 }
@@ -95,11 +103,12 @@ class RegisterVisit
                     'active_key' => $activeKey,
                 ]);
 
-                $this->auditLogger->record('visit.created', $actor, $visit, ['patient_id', 'poli_id', 'visit_date', 'source']);
+                $this->auditLogger->record('visit.created', $actor, $visit, ['poli_id', 'visit_date', 'source']);
 
-                // Penerbitan tiket antrean dikerjakan oleh alur Prompt 4.
+                ($this->issueTicket)($visit, $actor);
+
                 return $visit;
-            }, attempts: 3);
+            }, attempts: 10);
         } catch (QueryException $exception) {
             if (Visit::query()->where('active_key', $activeKey)->exists()) {
                 throw new ActiveVisitAlreadyExistsException;

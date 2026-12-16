@@ -75,7 +75,7 @@ Nomor pasien menggunakan awalan `P-` dan 18 karakter acak dari generator kriptog
 | source | varchar(10) | counter atau online |
 | created_by | fk users null | null untuk online |
 
-Indeks: (visit_date, poli_id). Untuk mempertahankan batasan satu kunjungan aktif yang sama di MySQL dan SQLite, `active_key` berisi HMAC dengan konteks `active-visit:v1` dari ID pasien, poli, dan tanggal untuk kunjungan aktif dan dijaga unik. Kunci memakai `PATIENT_HASH_KEY` agar rotasi `APP_KEY` tidak melemahkan batasan; prosedur rotasi `PATIENT_HASH_KEY` harus menghitung ulang hash pasien dan `active_key` dalam pemeliharaan terkontrol. `cancelled_at` nullable menandai pembatalan; saat kunjungan dibatalkan pada Prompt 4, `active_key` wajib diatur null dalam transaksi yang sama. Aksi tetap memeriksa BR-02 dalam transaksi dan indeks unik menjadi pengaman untuk permintaan bersamaan. `source` memakai enum PHP `VisitSource` dengan nilai `counter` atau `online`.
+Indeks: (visit_date, poli_id). Untuk mempertahankan batasan satu kunjungan aktif yang sama di MySQL dan SQLite, `active_key` berisi HMAC dengan konteks `active-visit:v1` dari ID pasien, poli, dan tanggal untuk kunjungan aktif dan dijaga unik. Kunci memakai `PATIENT_HASH_KEY` agar rotasi `APP_KEY` tidak melemahkan batasan; prosedur rotasi `PATIENT_HASH_KEY` harus menghitung ulang hash pasien dan `active_key` dalam pemeliharaan terkontrol. `cancelled_at` nullable hanya menandai pembatalan; saat tiket menjadi `done`, `cancelled`, atau `no_show`, `active_key` diatur null dalam transaksi yang sama. Pemulihan `no_show` mengisi ulang kunci setelah pemeriksaan kunjungan aktif lain. Aksi tetap memeriksa BR-02 dalam transaksi dan indeks unik menjadi pengaman untuk permintaan bersamaan. `source` memakai enum PHP `VisitSource` dengan nilai `counter` atau `online`.
 
 ### queue_tickets
 | Kolom | Tipe | Catatan |
@@ -102,6 +102,8 @@ Batasan unik: (poli_id, queue_date, number). Indeks: (queue_date, poli_id, statu
 | last_number | unsigned int default 0 | |
 
 Kunci primer gabungan (poli_id, queue_date). Tanpa `id`.
+
+Kedua tabel memiliki `created_at` dan `updated_at` sesuai aturan umum. `call_count` menghitung pemanggilan berhasil. Nilai pengaturan `max_recall` berupa integer 1 sampai 255. Pada nilai contoh `max_recall=3`, dua tindakan panggil ulang pertama mengembalikan tiket ke `waiting`; tindakan panggil ulang ketiga menjadikannya `no_show`. Pemulihan mengatur penghitung ke nol untuk siklus berikutnya, sementara `called_at` tetap menyimpan waktu panggilan pertama. `public_token` tidak ditampilkan pada papan antrean internal.
 
 ### audit_logs (append-only)
 | Kolom | Tipe | Catatan |

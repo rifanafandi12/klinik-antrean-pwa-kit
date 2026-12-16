@@ -154,7 +154,7 @@ class RegisterVisitPage extends Component
         }
 
         $this->registeredVisitId = $visit->id;
-        $this->notice = 'Kunjungan berhasil didaftarkan. Nomor antrean diterbitkan pada tahap pengelolaan antrean.';
+        $this->notice = 'Kunjungan berhasil didaftarkan dengan nomor antrean '.$visit->ticket()->value('code').'.';
     }
 
     /** @return array<int, string> */

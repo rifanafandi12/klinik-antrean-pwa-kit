@@ -81,6 +81,7 @@ Seluruh akses ditolak secara default. Admin aktif memiliki akses operasional ke 
 | Melihat antrean operasional | Ya | Ya | Ya | Tidak |
 | Memanggil dan mengubah status antrean | Ya | Tidak | Ya | Tidak |
 | Membatalkan antrean | Ya | Ya | Tidak | Tidak |
+| Memulihkan tiket tidak hadir | Ya | Ya | Tidak | Tidak |
 | Melihat laporan agregat | Ya | Tidak | Tidak | Ya |
 | Melihat layar antrean publik dan tiket sendiri | Ya | Ya | Ya | Ya |
 
@@ -89,12 +90,13 @@ Daftar ini menjadi kebijakan awal berdasarkan aktor pada bagian 3. Hanya admin d
 ## 7. Aturan bisnis
 
 - BR-01: Nomor antrean unik per (poli, tanggal), berurutan mulai 1 setiap hari. Kode tampilan: kode poli + tiga digit, contoh `UMUM-012`.
-- BR-02: Satu pasien tidak boleh memiliki dua antrean aktif pada poli dan tanggal yang sama.
+- BR-02: Satu pasien tidak boleh memiliki dua antrean aktif pada poli dan tanggal yang sama. `active_key` kunjungan dikosongkan dalam transaksi yang sama saat tiket menjadi `done`, `cancelled`, atau `no_show`. Pemulihan `no_show` mengisi kembali kunci tersebut setelah mengunci pasien dan memastikan tidak ada kunjungan aktif lain untuk poli/tanggal yang sama; constraint unik tetap menjadi pengaman terakhir.
 - BR-03: State machine status antrean:
   - `waiting` -> `called` -> `serving` -> `done`
   - `called` -> `waiting` (dipanggil ulang; maksimal 3 kali, lalu `no_show`)
   - `waiting` atau `called` -> `cancelled` (oleh registrar)
   - `no_show` -> `waiting` (pasien hadir kembali; oleh registrar; tercatat di audit)
+  Batas pengaturan `max_recall` dihitung dari jumlah panggilan berhasil (`call_count`): saat jumlah itu mencapai batas, tindakan panggil ulang mengubah status ke `no_show`. Dengan nilai contoh 3, tindakan panggil ulang ketiga menghasilkan `no_show`. Pemulihan mengatur `call_count` kembali ke 0 untuk siklus panggilan berikutnya; `called_at` tetap menyimpan waktu panggilan pertama.
 - BR-04: Perubahan status mencatat waktu: `registered_at`, `called_at` (panggilan pertama), `served_at`, `finished_at`.
 - BR-05: Waktu tunggu = `called_at` - `registered_at`. Laporan hanya menghitung tiket yang pernah dipanggil.
 - BR-06: Layar antrean dan halaman tiket tidak pernah menampilkan nama atau data pribadi.

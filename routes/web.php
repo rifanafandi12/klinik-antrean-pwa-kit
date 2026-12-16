@@ -13,6 +13,7 @@ use App\Livewire\Patients\PatientDetail;
 use App\Livewire\Patients\PatientEditPage;
 use App\Livewire\Patients\PatientFormPage;
 use App\Livewire\Patients\PatientSearch;
+use App\Livewire\Queue\QueueBoard;
 use App\Livewire\Visits\RegisterVisitPage;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::livewire('/pasien/{patientId}/ubah', PatientEditPage::class)->whereNumber('patientId')->name('patients.edit');
     Route::livewire('/pasien/{patientId}', PatientDetail::class)->whereNumber('patientId')->name('patients.show');
     Route::livewire('/kunjungan/baru', RegisterVisitPage::class)->name('visits.create');
+    Route::livewire('/antrean', QueueBoard::class)->name('queue.index');
 
     Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::livewire('/{resource}', MasterData::class)
