@@ -65,8 +65,13 @@ it('[FR-07/NFR-01] returns only the three approved display fields and rejects an
     $body = $response->getContent();
     expect($body)->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03');
 
-    $this->get('/display?key=salah')->assertNotFound()->assertDontSee('NAMA-PRIBADI-SENTINEL');
-    $this->get('/display/data?key=salah')->assertNotFound()->assertDontSee('NAMA-PRIBADI-SENTINEL');
+    $privateValues = ['NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03'];
+    $displayError = $this->get('/display?key=salah')->assertNotFound();
+    $displayJsonError = $this->get('/display/data?key=salah')->assertNotFound();
+    foreach ($privateValues as $privateValue) {
+        expect($displayError->getContent())->not->toContain($privateValue)
+            ->and($displayJsonError->getContent())->not->toContain($privateValue);
+    }
 });
 
 it('[FR-11/NFR-01] serves a minimal ticket and gives the same response for wrong and expired tokens', function (): void {
@@ -84,10 +89,12 @@ it('[FR-11/NFR-01] serves a minimal ticket and gives the same response for wrong
     $this->travelTo(now('Asia/Jakarta')->addDay()->startOfDay());
     $expired = $this->get(route('public.ticket', $current->public_token));
 
+    $privateValues = ['NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03'];
     expect($wrong->status())->toBe(404)
         ->and($expired->status())->toBe(404)
         ->and($wrong->getContent())->toBe($expired->getContent())
-        ->and($expired->getContent())->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03');
+        ->and($wrong->getContent())->not->toContain(...$privateValues)
+        ->and($expired->getContent())->not->toContain(...$privateValues);
 });
 
 it('[FR-11] expires a ticket at midnight in Asia/Jakarta', function (): void {
@@ -97,5 +104,6 @@ it('[FR-11] expires a ticket at midnight in Asia/Jakarta', function (): void {
     $this->get(route('public.ticket', $ticket->public_token))->assertOk();
 
     $this->travelTo(CarbonImmutable::parse('2026-12-17 00:00:00', 'Asia/Jakarta'));
-    $this->get(route('public.ticket', $ticket->public_token))->assertNotFound();
+    $expired = $this->get(route('public.ticket', $ticket->public_token))->assertNotFound();
+    expect($expired->getContent())->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03');
 });
