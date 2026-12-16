@@ -45,7 +45,7 @@ Saat logout: hapus cache dinamis dan state lokal.
 
 ## 5. Mode layar antrean
 
-Rute `/display` untuk perangkat kiosk: layar penuh, teks besar, kontras tinggi, pembaruan 3 sampai 5 detik, tanpa kontrol navigasi, dan mencegah layar mati bila peramban mendukung.
+Rute `/display?key=...` untuk perangkat kiosk: layar penuh, teks besar, kontras tinggi, pembaruan fetch setiap empat detik, tanpa kontrol navigasi, dan tidak memuat data lama ketika koneksi gagal. Kunci acak minimal 64 karakter dikelola admin pada pengaturan. `Referrer-Policy: no-referrer` dipasang karena kunci berada di URL. Penerapan Screen Wake Lock belum dilakukan dan dapat ditambahkan bila dukungan browser klinik telah dipastikan.
 
 ## 6. Penerimaan
 

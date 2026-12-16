@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -104,6 +105,9 @@ class MasterData extends Component
         $this->form = [];
         foreach ($this->fieldNames() as $field) {
             $value = $record->getAttribute($field);
+            if ($record instanceof Setting && $record->key === 'display_access_key' && $field === 'value') {
+                $value = '';
+            }
             $this->form[$field] = ($this->definition()['fields'][$field]['type'] ?? null) === 'time'
                 && is_string($value)
                 ? substr($value, 0, 5)
@@ -172,6 +176,19 @@ class MasterData extends Component
         $this->resetValidation();
     }
 
+    public function rotateDisplayKey(SaveMasterDataRecord $save): void
+    {
+        Gate::authorize('manage-master-data');
+        abort_unless($this->resource === 'pengaturan', Response::HTTP_FORBIDDEN);
+
+        $key = Str::random(64);
+        $setting = Setting::query()->firstOrNew(['key' => 'display_access_key']);
+        $save($setting, ['key' => 'display_access_key', 'value' => $key, 'is_active' => true]);
+        $this->recordId = (int) $setting->getKey();
+        $this->form = ['key' => 'display_access_key', 'value' => $key, 'is_active' => true];
+        $this->notice = 'Kunci berhasil diputar. Salin dan simpan kunci ini sekarang; nilai lama langsung tidak berlaku.';
+    }
+
     /** @return array<string, mixed> */
     private function rules(): array
     {
@@ -194,9 +211,11 @@ class MasterData extends Component
                 'start_time' => ['required', 'date_format:H:i'],
                 'end_time' => ['required', 'date_format:H:i', 'after:form.start_time'],
                 'key' => ['required', 'string', 'max:100', Rule::unique('settings', 'key')->ignore($this->recordId)],
-                'value' => $this->resource === 'pengaturan' && ($this->form['key'] ?? null) === 'max_recall'
-                    ? ['required', 'integer', 'between:1,255']
-                    : ['required', 'string', 'max:5000'],
+                'value' => match ($this->resource === 'pengaturan' ? ($this->form['key'] ?? null) : null) {
+                    'max_recall' => ['required', 'integer', 'between:1,255'],
+                    'display_access_key' => ['required', 'string', 'min:64', 'max:128', 'regex:/^[A-Za-z0-9]+$/'],
+                    default => ['required', 'string', 'max:5000'],
+                },
                 'is_active' => ['boolean'],
                 default => ['required', 'string'],
             };

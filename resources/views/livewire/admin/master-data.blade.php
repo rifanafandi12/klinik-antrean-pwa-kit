@@ -3,6 +3,10 @@
         <p class="text-sm font-semibold uppercase tracking-wide text-teal-800">Administrasi</p>
         <h1 id="judul-halaman" class="mt-1 text-3xl font-bold tracking-tight text-slate-950">Data {{ $title }}</h1>
         <p class="mt-2 max-w-2xl text-slate-700">Kelola data {{ strtolower($title) }} klinik. Semua kolom bertanda wajib harus diisi.</p>
+        @if ($resource === 'pengaturan')
+            <button type="button" wire:click="rotateDisplayKey" wire:confirm="Putar kunci layar? Layar lama akan berhenti bekerja." class="mt-4 min-h-11 rounded-md border border-teal-800 px-4 font-semibold text-teal-950 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-700">Putar kunci layar antrean</button>
+            <p class="mt-2 text-sm text-slate-700">Kunci baru tampil pada formulir setelah diputar. Simpan di perangkat layar; jangan kirim lewat saluran publik.</p>
+        @endif
     </header>
 
     @if ($notice !== '')
@@ -75,6 +79,8 @@
                                         {{ $record->is_active ? 'Aktif' : 'Tidak aktif' }}
                                     @elseif ($column === 'day_of_week')
                                         {{ $this->dayLabel($record->day_of_week) }}
+                                    @elseif ($resource === 'pengaturan' && $record->key === 'display_access_key' && $column === 'value')
+                                        Kunci rahasia tersimpan
                                     @else
                                         {{ data_get($record, $column) ?? '—' }}
                                     @endif

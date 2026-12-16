@@ -17,6 +17,8 @@ class AuditLogger
         'birth_date', 'sex', 'phone', 'nik', 'consent_at', 'visit_date', 'source',
         'queue_date', 'number', 'code', 'status', 'priority', 'call_count', 'counter_id',
         'registered_at', 'called_at', 'served_at', 'finished_at',
+        'verified_at', 'report_period',
+        'patient_id',
     ];
 
     /** @param list<string> $changedFields */

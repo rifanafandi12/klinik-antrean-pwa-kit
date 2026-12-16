@@ -10,6 +10,7 @@ use App\Models\DoctorSchedule;
 use App\Models\Poli;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class MasterDataSeeder extends Seeder
 {
@@ -59,5 +60,10 @@ class MasterDataSeeder extends Seeder
         ] as $key => $value) {
             Setting::query()->updateOrCreate(['key' => $key], ['value' => $value, 'is_active' => true]);
         }
+
+        Setting::query()->firstOrCreate(
+            ['key' => 'display_access_key'],
+            ['value' => Str::random(64), 'is_active' => true],
+        );
     }
 }

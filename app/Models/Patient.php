@@ -25,10 +25,11 @@ use Illuminate\Support\Carbon;
  * @property string|null $nik
  * @property string|null $nik_hash
  * @property Carbon|null $consent_at
+ * @property Carbon|null $verified_at
  * @property Carbon|null $deleted_at
  */
 #[Fillable([
-    'patient_number', 'full_name', 'birth_date', 'sex', 'phone', 'phone_hash', 'nik', 'nik_hash', 'consent_at',
+    'patient_number', 'full_name', 'birth_date', 'sex', 'phone', 'phone_hash', 'nik', 'nik_hash', 'consent_at', 'verified_at',
 ])]
 #[Hidden(['phone', 'phone_hash', 'nik', 'nik_hash'])]
 class Patient extends Model
@@ -45,6 +46,7 @@ class Patient extends Model
             'phone' => 'encrypted',
             'nik' => 'encrypted',
             'consent_at' => 'immutable_datetime',
+            'verified_at' => 'immutable_datetime',
             'deleted_at' => 'immutable_datetime',
         ];
     }

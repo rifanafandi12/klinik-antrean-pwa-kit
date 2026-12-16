@@ -56,6 +56,11 @@ Perintah migrasi dan test diarahkan ke database khusus `klinik_antrean_test`. Ro
 | 10 | Pilot paralel pada jam layanan | Tidak ada penundaan layanan | G-4 |
 | 11 | Transisi status tidak sah | Ditolak, data tidak berubah | BR-03 |
 | 12 | Offline pada PWA | Halaman prosedur manual, tanpa data pasien dari cache | NFR-06 |
+| 13 | JSON layar publik | Hanya kode, poli, loket; kunci salah memberi 404 tanpa data pasien | FR-07 |
+| 14 | Tiket publik | Token 40 karakter; token salah dan kedaluwarsa identik; tidak memuat nilai pasien | FR-11 |
+| 15 | Pendaftaran online duplikat | Pasien baru tetap dibuat belum terverifikasi; pesan tidak mengungkap kecocokan NIK/telepon | FR-10 |
+| 16 | Laporan dan CSV | Agregat manual benar, no-show/batal dikecualikan dari rata-rata, formula CSV dinetralkan | FR-08 |
+| 17 | Verifikasi/gabung pasien | Hanya admin/registrar; audit tanpa nilai pribadi; benturan kunjungan aktif menggagalkan merge | FR-09, FR-10 |
 
 ## 4. Target kualitas
 
@@ -93,3 +98,8 @@ Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya 
 | 2026-12-16 | Pint dan Larastan | Lulus | `composer ci:check`; Pint dan Larastan tanpa error |
 | 2026-12-16 | Build, server Vite, dan audit dependensi | Lulus | `npm run build`; aset JavaScript dev server merespons HTTP 200; `composer audit` dan `npm audit --audit-level=high` tanpa advisori |
 | 2026-12-16 | Instalasi Composer lokal | Terbatas | Lockfile valid dan tidak ada paket yang berubah. `composer install` tertahan pada pembuatan autoload teroptimasi di Windows; `composer install --no-scripts --no-autoloader` dan `composer validate --no-check-publish` lulus. Tidak ada perubahan `composer.lock`. |
+| 2026-12-16 | Feature test Pest (SQLite) | Lulus | `vendor/bin/pest --compact`; 104 test, 723 assertion. Dua test konkurensi lintas proses dilewati karena SQLite tidak menyediakan penguncian baris yang diuji. |
+| 2026-12-16 | Feature test Pest (MySQL 8.4.3) | Lulus | `vendor/bin/pest --configuration=phpunit.mysql.xml --compact`; 106 test, 730 assertion, termasuk proses paralel untuk nomor antrean dan kunjungan. |
+| 2026-12-16 | Rollback seluruh migrasi MySQL | Lulus | `php artisan migrate:rollback --env=testing --database=mysql --step=11 --force` membatalkan 11 migrasi; seluruh skema dipasang ulang dan seeder dijalankan dengan `php artisan migrate --env=testing --database=mysql --seed --force`. |
+| 2026-12-16 | Pint, Larastan, dan build Vite | Lulus | `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --no-progress`, dan `npm run build`. |
+| 2026-12-16 | Audit dependensi | Lulus | `composer audit` dan `npm audit --audit-level=high`; tanpa advisori. Tidak ada dependensi baru pada Prompt 5. |

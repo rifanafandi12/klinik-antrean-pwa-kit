@@ -177,7 +177,7 @@ it('adds security headers and sends HSTS only when the configured environment is
     $localResponse = $this->get(route('home'))
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'DENY')
-        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        ->assertHeader('Referrer-Policy', 'no-referrer');
 
     expect($localResponse->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'none'")
         ->and($localResponse->headers->has('Strict-Transport-Security'))->toBeFalse();

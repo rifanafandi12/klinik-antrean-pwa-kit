@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AuthenticatedSessionController;
+use App\Http\Controllers\PublicDisplayController;
+use App\Http\Controllers\PublicTicketController;
+use App\Http\Controllers\ReportCsvController;
 use App\Livewire\Account\ChangePassword;
 use App\Livewire\Admin\AuditLogIndex;
 use App\Livewire\Admin\MasterData;
@@ -13,11 +16,17 @@ use App\Livewire\Patients\PatientDetail;
 use App\Livewire\Patients\PatientEditPage;
 use App\Livewire\Patients\PatientFormPage;
 use App\Livewire\Patients\PatientSearch;
+use App\Livewire\PublicRegistration;
 use App\Livewire\Queue\QueueBoard;
+use App\Livewire\Reports\DailyReports;
 use App\Livewire\Visits\RegisterVisitPage;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', Home::class)->middleware('active')->name('home');
+Route::livewire('/daftar', PublicRegistration::class)->name('public.registration');
+Route::get('/display/data', [PublicDisplayController::class, 'data'])->name('public.display.data');
+Route::get('/display', [PublicDisplayController::class, 'show'])->name('public.display');
+Route::get('/tiket/{token}', [PublicTicketController::class, 'show'])->middleware('throttle:60,1')->name('public.ticket');
 
 Route::middleware('guest')->group(function (): void {
     Route::livewire('/login', Login::class)->name('login');
@@ -32,6 +41,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::livewire('/pasien/{patientId}', PatientDetail::class)->whereNumber('patientId')->name('patients.show');
     Route::livewire('/kunjungan/baru', RegisterVisitPage::class)->name('visits.create');
     Route::livewire('/antrean', QueueBoard::class)->name('queue.index');
+    Route::livewire('/laporan', DailyReports::class)->name('reports.index');
+    Route::get('/laporan/ekspor', ReportCsvController::class)->name('reports.export');
 
     Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::livewire('/{resource}', MasterData::class)

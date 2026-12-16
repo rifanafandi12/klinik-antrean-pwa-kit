@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Queue;
 
+use App\Enums\VisitSource;
 use App\Models\QueueTicket;
 use App\Models\User;
 use App\Models\Visit;
@@ -21,9 +22,13 @@ class IssueTicket
         private readonly AuditLogger $auditLogger,
     ) {}
 
-    public function __invoke(Visit $visit, User $actor): QueueTicket
+    public function __invoke(Visit $visit, ?User $actor): QueueTicket
     {
-        Gate::forUser($actor)->authorize('create', Visit::class);
+        if ($actor !== null) {
+            Gate::forUser($actor)->authorize('create', Visit::class);
+        } elseif ($visit->source !== VisitSource::Online || $visit->created_by !== null) {
+            abort(403);
+        }
 
         return DB::transaction(function () use ($actor, $visit): QueueTicket {
             $lockedVisit = Visit::query()->whereKey($visit->getKey())->lockForUpdate()->firstOrFail();

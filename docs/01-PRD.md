@@ -43,10 +43,10 @@ Di luar lingkup: rekam medis elektronik, kasir dan penagihan, integrasi BPJS/SAT
 | FR-05 | Terbitkan nomor antrean unik per poli per hari secara atomik | Must |
 | FR-06 | Pemanggilan pasien dan perubahan status (lihat state machine pada bagian 7) | Must |
 | FR-07 | Layar antrean publik: kode antrean, poli, loket; pembaruan otomatis | Must |
-| FR-08 | Laporan: rata-rata waktu tunggu per poli per hari, jumlah kunjungan, tingkat tidak hadir; ekspor CSV agregat | Must |
+| FR-08 | Laporan: waktu tunggu rata-rata per poli per hari, jumlah kunjungan, tingkat tidak hadir dan pembatalan; ekspor CSV agregat | Must |
 | FR-09 | Audit log akses dan perubahan data pasien; halaman tinjau untuk admin | Must |
-| FR-10 | Pendaftaran online mandiri untuk hari yang sama dengan kuota per poli | Should |
-| FR-11 | Halaman tiket pasien berbasis tautan acak (kode, posisi antrean, status) | Should |
+| FR-10 | Pendaftaran online mandiri untuk hari yang sama dengan kuota per poli; pasien baru belum terverifikasi sampai diperiksa di loket | Should |
+| FR-11 | Halaman tiket pasien melalui tautan acak yang kedaluwarsa pada akhir hari layanan | Should |
 | FR-12 | Pengaturan: jam layanan, kuota harian, batas panggil ulang, batas waktu pendaftaran online | Should |
 | FR-13 | Prioritas antrean (lansia, ibu hamil) | Could |
 
@@ -83,6 +83,8 @@ Seluruh akses ditolak secara default. Admin aktif memiliki akses operasional ke 
 | Membatalkan antrean | Ya | Ya | Tidak | Tidak |
 | Memulihkan tiket tidak hadir | Ya | Ya | Tidak | Tidak |
 | Melihat laporan agregat | Ya | Tidak | Tidak | Ya |
+| Mengekspor laporan agregat | Ya | Tidak | Tidak | Ya |
+| Memverifikasi dan menggabungkan data pasien duplikat di loket | Ya | Ya | Tidak | Tidak |
 | Melihat layar antrean publik dan tiket sendiri | Ya | Ya | Ya | Ya |
 
 Daftar ini menjadi kebijakan awal berdasarkan aktor pada bagian 3. Hanya admin dan registrar dapat mencari, melihat detail, atau mengubah data pasien. Penghapusan lunak khusus admin. Nurse hanya menerima data antrean minimum saat fitur antrean dibangun dan tidak dapat membuka profil pasien. Manager tidak dapat mengakses data pasien individu. Seluruh akses data pasien dicatat dan layar publik tidak menampilkan identitas pasien.
@@ -98,9 +100,11 @@ Daftar ini menjadi kebijakan awal berdasarkan aktor pada bagian 3. Hanya admin d
   - `no_show` -> `waiting` (pasien hadir kembali; oleh registrar; tercatat di audit)
   Batas pengaturan `max_recall` dihitung dari jumlah panggilan berhasil (`call_count`): saat jumlah itu mencapai batas, tindakan panggil ulang mengubah status ke `no_show`. Dengan nilai contoh 3, tindakan panggil ulang ketiga menghasilkan `no_show`. Pemulihan mengatur `call_count` kembali ke 0 untuk siklus panggilan berikutnya; `called_at` tetap menyimpan waktu panggilan pertama.
 - BR-04: Perubahan status mencatat waktu: `registered_at`, `called_at` (panggilan pertama), `served_at`, `finished_at`.
-- BR-05: Waktu tunggu = `called_at` - `registered_at`. Laporan hanya menghitung tiket yang pernah dipanggil.
-- BR-06: Layar antrean dan halaman tiket tidak pernah menampilkan nama atau data pribadi.
-- BR-07: Pendaftaran online hanya untuk hari yang sama, dibatasi kuota poli dan batas jam, serta dibatasi laju (rate limit).
+- BR-05: Waktu tunggu = `called_at` - `registered_at`. Rata-rata harian hanya mencakup tiket yang mencapai status `serving` atau `done`. `no_show` dan `cancelled` dilaporkan terpisah dan tidak masuk rata-rata. Tingkat tidak hadir = jumlah `no_show` dibagi kunjungan bertiket selain `cancelled`; bila penyebut nol, tingkat ditampilkan 0%. Rentang laporan maksimal 92 hari. Median dan persentil 90 tidak dihitung karena fungsi persentil lintas MySQL/SQLite menambah kompleksitas query untuk manfaat yang belum terukur.
+- BR-06: Layar antrean publik dan JSON hanya menampilkan kode antrean, nama poli, dan nama loket. Tiket publik menampilkan kode antrean, nama poli, status, dan jumlah antrean di depan. Tidak satu pun menampilkan nama pasien, tanggal lahir, NIK, atau telepon. Tiket memakai token acak 40 karakter dan tersedia hanya pada tanggal layanan dalam zona waktu Asia/Jakarta.
+- BR-07: Pendaftaran online hanya untuk hari WIB yang sama, sebelum batas jam aktif di pengaturan, dan selama kuota poli belum terpenuhi. Pembatasan laju memakai alamat IP dan HMAC telepon; formulir memakai honeypot tanpa layanan pihak ketiga.
+- BR-09: Pendaftaran online selalu membuat catatan pasien baru dengan `verified_at=null`. Sistem tidak menautkan pendaftaran ke pasien yang sudah ada dan tidak mengungkap kecocokan NIK atau telepon. Petugas registrar memeriksa identitas langsung di loket, menandai verifikasi, dan menggabungkan data duplikat secara manual memakai nomor pasien. Penggabungan memindahkan kunjungan, menolak benturan kunjungan aktif, dan dicatat di audit.
+- BR-10: Kunci layar `/display` berupa nilai acak minimal 64 karakter yang dapat diputar admin. Kunci disertakan pada URL; `Referrer-Policy: no-referrer` mencegah pengirimannya sebagai referrer, tetapi riwayat browser dan log akses server tetap dapat menyimpannya.
 - BR-08: Data pasien tidak dihapus permanen oleh pengguna biasa; gunakan soft delete. Kebijakan retensi ditetapkan bersama klinik.
 
 ## 8. Kriteria penerimaan utama
@@ -112,6 +116,9 @@ Daftar ini menjadi kebijakan awal berdasarkan aktor pada bagian 3. Hanya admin d
 | FR-07 | Respons layar antrean tidak mengandung nama, NIK, atau nomor telepon |
 | FR-09 | Setiap pembukaan detail pasien menghasilkan satu entri audit berisi pengguna, aksi, waktu, dan ID objek |
 | FR-08 | Rata-rata waktu tunggu pada data uji sesuai hitungan manual |
+| FR-08 | CSV tidak berisi data pasien dan sel yang dimulai `=`, `+`, `-`, atau `@` dinetralkan |
+| FR-10 | NIK/telepon yang cocok tidak mengubah pesan atau menghubungkan pasien; pasien online berstatus belum diverifikasi |
+| FR-11 | Token salah dan kedaluwarsa memberi respons sama; token kedaluwarsa tepat pada tengah malam WIB |
 | NFR-01 | Pengguna tanpa izin menerima respons 403 pada seluruh endpoint sensitif |
 
 ## 9. Asumsi dan hal yang perlu divalidasi

@@ -59,6 +59,7 @@ erDiagram
 | nik | text null | terenkripsi |
 | nik_hash | char(64) null unique | HMAC |
 | consent_at | timestamp null | pencatatan pemberitahuan privasi |
+| verified_at | timestamp null | verifikasi identitas di loket; null untuk pendaftaran online yang belum diperiksa |
 | deleted_at | timestamp null | soft delete |
 
 Tidak ada kolom alamat dan tidak ada data medis.

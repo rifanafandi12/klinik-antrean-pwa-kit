@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\TicketStatus;
+use App\Enums\VisitSource;
+use App\Models\Counter;
+use App\Models\Patient;
+use App\Models\Poli;
+use App\Models\QueueTicket;
+use App\Models\Setting;
+use App\Models\Visit;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+
+uses(RefreshDatabase::class);
+
+function publicFixtureTicket(Poli $poli, int $number, TicketStatus $status, string $date, ?Counter $counter = null): QueueTicket
+{
+    $patient = Patient::factory()->create([
+        'full_name' => 'NAMA-PRIBADI-SENTINEL',
+        'birth_date' => '1991-02-03',
+        'phone' => '+6281234567890',
+        'nik' => '1234567890123456',
+    ]);
+    $visit = Visit::query()->create([
+        'patient_id' => $patient->id,
+        'poli_id' => $poli->id,
+        'visit_date' => $date,
+        'source' => VisitSource::Counter,
+        'created_by' => null,
+        'active_key' => null,
+    ]);
+
+    return QueueTicket::query()->create([
+        'visit_id' => $visit->id,
+        'poli_id' => $poli->id,
+        'queue_date' => $date,
+        'number' => $number,
+        'code' => $poli->code.'-'.str_pad((string) $number, 3, '0', STR_PAD_LEFT),
+        'status' => $status,
+        'priority' => 0,
+        'public_token' => Str::random(40),
+        'call_count' => 1,
+        'counter_id' => $counter?->id,
+        'registered_at' => now('Asia/Jakarta')->subMinutes(30),
+        'called_at' => $status === TicketStatus::Waiting ? null : now('Asia/Jakarta')->subMinutes(15),
+    ]);
+}
+
+it('[FR-07/NFR-01] returns only the three approved display fields and rejects an invalid screen key', function (): void {
+    $poli = Poli::factory()->create(['name' => 'Poli Contoh Publik']);
+    $counter = Counter::factory()->create(['poli_id' => $poli->id, 'name' => 'Loket Contoh Publik']);
+    $ticket = publicFixtureTicket($poli, 1, TicketStatus::Called, now('Asia/Jakarta')->toDateString(), $counter);
+    Setting::factory()->create(['key' => 'display_access_key', 'value' => str_repeat('a', 64), 'is_active' => true]);
+
+    $response = $this->getJson('/display/data?key='.str_repeat('a', 64));
+    $response->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('Referrer-Policy', 'no-referrer');
+    $payload = $response->json();
+
+    expect(array_keys($payload))->toBe(['tickets'])
+        ->and(array_keys($payload['tickets'][0]))->toBe(['code', 'poli', 'counter'])
+        ->and($payload['tickets'][0])->toBe(['code' => $ticket->code, 'poli' => 'Poli Contoh Publik', 'counter' => 'Loket Contoh Publik']);
+    $body = $response->getContent();
+    expect($body)->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03');
+
+    $this->get('/display?key=salah')->assertNotFound()->assertDontSee('NAMA-PRIBADI-SENTINEL');
+    $this->get('/display/data?key=salah')->assertNotFound()->assertDontSee('NAMA-PRIBADI-SENTINEL');
+});
+
+it('[FR-11/NFR-01] serves a minimal ticket and gives the same response for wrong and expired tokens', function (): void {
+    $poli = Poli::factory()->create(['name' => 'Poli Contoh Tiket']);
+    $today = now('Asia/Jakarta')->toDateString();
+    $ahead = publicFixtureTicket($poli, 1, TicketStatus::Called, $today);
+    $current = publicFixtureTicket($poli, 2, TicketStatus::Waiting, $today);
+    expect(strlen($current->public_token))->toBe(40);
+
+    $valid = $this->get(route('public.ticket', $current->public_token));
+    $valid->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertSee($current->code)->assertSee('Poli Contoh Tiket')->assertSee('Menunggu')->assertSee('1');
+    expect($valid->getContent())->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03', $ahead->public_token);
+
+    $wrong = $this->get(route('public.ticket', str_repeat('z', 40)));
+    $this->travelTo(now('Asia/Jakarta')->addDay()->startOfDay());
+    $expired = $this->get(route('public.ticket', $current->public_token));
+
+    expect($wrong->status())->toBe(404)
+        ->and($expired->status())->toBe(404)
+        ->and($wrong->getContent())->toBe($expired->getContent())
+        ->and($expired->getContent())->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03');
+});
+
+it('[FR-11] expires a ticket at midnight in Asia/Jakarta', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-16 23:59:59', 'Asia/Jakarta'));
+    $poli = Poli::factory()->create();
+    $ticket = publicFixtureTicket($poli, 1, TicketStatus::Waiting, '2026-12-16');
+    $this->get(route('public.ticket', $ticket->public_token))->assertOk();
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-17 00:00:00', 'Asia/Jakarta'));
+    $this->get(route('public.ticket', $ticket->public_token))->assertNotFound();
+});

@@ -34,4 +34,14 @@ class PatientPolicy
     {
         return Gate::forUser($user)->allows('delete-patients');
     }
+
+    public function verify(User $user, Patient $patient): bool
+    {
+        return Gate::forUser($user)->allows('manage-patients');
+    }
+
+    public function merge(User $user, Patient $patient): bool
+    {
+        return Gate::forUser($user)->allows('manage-patients');
+    }
 }
