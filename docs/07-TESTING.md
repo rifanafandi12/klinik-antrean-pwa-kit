@@ -98,8 +98,8 @@ Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya 
 | 2026-12-16 | Pint dan Larastan | Lulus | `composer ci:check`; Pint dan Larastan tanpa error |
 | 2026-12-16 | Build, server Vite, dan audit dependensi | Lulus | `npm run build`; aset JavaScript dev server merespons HTTP 200; `composer audit` dan `npm audit --audit-level=high` tanpa advisori |
 | 2026-12-16 | Instalasi Composer lokal | Terbatas | Lockfile valid dan tidak ada paket yang berubah. `composer install` tertahan pada pembuatan autoload teroptimasi di Windows; `composer install --no-scripts --no-autoloader` dan `composer validate --no-check-publish` lulus. Tidak ada perubahan `composer.lock`. |
-| 2026-12-16 | Feature test Pest (SQLite) | Lulus | `vendor/bin/pest --compact`; 104 test, 723 assertion. Dua test konkurensi lintas proses dilewati karena SQLite tidak menyediakan penguncian baris yang diuji. |
-| 2026-12-16 | Feature test Pest (MySQL 8.4.3) | Lulus | `vendor/bin/pest --configuration=phpunit.mysql.xml --compact`; 106 test, 730 assertion, termasuk proses paralel untuk nomor antrean dan kunjungan. |
+| 2026-12-16 | Feature test Pest (SQLite) | Lulus | `vendor/bin/pest --compact`; 104 test, 731 assertion. Dua test konkurensi lintas proses dilewati karena SQLite tidak menyediakan penguncian baris yang diuji. |
+| 2026-12-16 | Feature test Pest (MySQL 8.4.3) | Lulus | `vendor/bin/pest --configuration=phpunit.mysql.xml --compact`; 106 test, 738 assertion, termasuk proses paralel untuk nomor antrean dan kunjungan. |
 | 2026-12-16 | Rollback seluruh migrasi MySQL | Lulus | `php artisan migrate:rollback --env=testing --database=mysql --step=11 --force` membatalkan 11 migrasi; seluruh skema dipasang ulang dan seeder dijalankan dengan `php artisan migrate --env=testing --database=mysql --seed --force`. |
 | 2026-12-16 | Pint, Larastan, dan build Vite | Lulus | `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --no-progress`, dan `npm run build`. |
 | 2026-12-16 | Audit dependensi | Lulus | `composer audit` dan `npm audit --audit-level=high`; tanpa advisori. Tidak ada dependensi baru pada Prompt 5. |
