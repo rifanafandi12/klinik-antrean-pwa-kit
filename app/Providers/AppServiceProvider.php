@@ -9,12 +9,16 @@ use App\Models\AuditLog;
 use App\Models\Counter;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
+use App\Models\Patient;
 use App\Models\Poli;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\Visit;
 use App\Policies\AuditLogPolicy;
 use App\Policies\MasterDataPolicy;
+use App\Policies\PatientPolicy;
 use App\Policies\UserPolicy;
+use App\Policies\VisitPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +48,8 @@ class AppServiceProvider extends ServiceProvider
         }
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
+        Gate::policy(Patient::class, PatientPolicy::class);
+        Gate::policy(Visit::class, VisitPolicy::class);
 
         $roles = [
             'manage-master-data' => [Role::Admin],
@@ -51,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
             'review-audit-logs' => [Role::Admin],
             'manage-patients' => [Role::Admin, Role::Registrar],
             'register-visits' => [Role::Admin, Role::Registrar],
+            'delete-patients' => [Role::Admin],
             'view-queue' => [Role::Admin, Role::Registrar, Role::Nurse],
             'call-queue' => [Role::Admin, Role::Nurse],
             'cancel-queue' => [Role::Admin, Role::Registrar],

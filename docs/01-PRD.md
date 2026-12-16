@@ -73,7 +73,10 @@ Seluruh akses ditolak secara default. Admin aktif memiliki akses operasional ke 
 | Mengelola poli, loket, dokter, jadwal, dan pengaturan | Ya | Tidak | Tidak | Tidak |
 | Membuat, mengubah, mengubah peran, dan menonaktifkan akun pengguna | Ya | Tidak | Tidak | Tidak |
 | Meninjau audit log | Ya | Tidak | Tidak | Tidak |
-| Mencari dan mengelola data pasien | Ya | Ya | Tidak | Tidak |
+| Mencari, melihat, dan mengelola data pasien | Ya | Ya | Tidak | Tidak |
+| Menghapus lunak data pasien | Ya | Tidak | Tidak | Tidak |
+| Melihat data minimum pasien untuk pendaftaran kunjungan | Ya | Ya | Tidak | Tidak |
+| Melihat data antrean minimum untuk pemanggilan | Ya | Ya | Ya | Tidak |
 | Mendaftarkan kunjungan | Ya | Ya | Tidak | Tidak |
 | Melihat antrean operasional | Ya | Ya | Ya | Tidak |
 | Memanggil dan mengubah status antrean | Ya | Tidak | Ya | Tidak |
@@ -81,7 +84,7 @@ Seluruh akses ditolak secara default. Admin aktif memiliki akses operasional ke 
 | Melihat laporan agregat | Ya | Tidak | Tidak | Ya |
 | Melihat layar antrean publik dan tiket sendiri | Ya | Ya | Ya | Ya |
 
-Daftar ini menjadi kebijakan awal berdasarkan aktor pada bagian 3. Akses data pasien tetap dicatat dan layar publik tidak menampilkan identitas pasien.
+Daftar ini menjadi kebijakan awal berdasarkan aktor pada bagian 3. Hanya admin dan registrar dapat mencari, melihat detail, atau mengubah data pasien. Penghapusan lunak khusus admin. Nurse hanya menerima data antrean minimum saat fitur antrean dibangun dan tidak dapat membuka profil pasien. Manager tidak dapat mengakses data pasien individu. Seluruh akses data pasien dicatat dan layar publik tidak menampilkan identitas pasien.
 
 ## 7. Aturan bisnis
 

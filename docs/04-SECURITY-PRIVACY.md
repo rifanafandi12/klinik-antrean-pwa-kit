@@ -24,7 +24,7 @@ Dokumen ini menjabarkan kontrol yang diterapkan. Ini bukan klaim kepatuhan hukum
 |---|---|
 | Autentikasi | API autentikasi sesi bawaan Laravel (`Auth::attempt`), kata sandi di-hash oleh cast `hashed` Laravel, minimum 12 karakter, pembatasan percobaan per surel dan IP, cookie `secure` di produksi, `http_only`, `same_site=lax`, regenerasi sesi saat login |
 | Otorisasi | Policy dan Gate untuk setiap model dan aksi; test yang membuktikan 403 untuk peran tidak berhak |
-| Enkripsi data | Encrypted cast untuk telepon dan NIK; blind index HMAC dengan kunci terpisah; TLS untuk seluruh lalu lintas; backup terenkripsi |
+| Enkripsi data | Encrypted cast untuk telepon dan NIK; blind index HMAC dengan `PATIENT_HASH_KEY` terpisah dari `APP_KEY`; TLS untuk seluruh lalu lintas; backup terenkripsi |
 | Input | Form Request, validasi ketat, mass assignment dilindungi (`$fillable`), escape keluaran Blade |
 | Serangan umum | CSRF aktif, Eloquent berparameter (cegah SQL injection), CSP dan header keamanan (HSTS, X-Content-Type-Options, Referrer-Policy, frame-ancestors) |
 | Pembatasan laju | Login, pendaftaran online, dan endpoint tiket dibatasi per IP dan per pengenal |
@@ -41,6 +41,8 @@ Peristiwa minimum: `auth.login`, `auth.logout`, `auth.failed`, `patient.created`
 Setiap entri berisi pengguna (boleh kosong untuk login gagal), aksi, objek, waktu, IP, dan user-agent. Metadata hanya berisi nama kolom yang diizinkan; kolom kata sandi, token, nilai pribadi, dan isi formulir tidak dicatat. Model menolak operasi update dan delete.
 
 Header keamanan awal memakai CSP dengan `frame-ancestors 'none'`, `object-src 'none'`, dan sumber skrip/gaya lokal. Kompatibilitas Livewire/Alpine memerlukan `'unsafe-inline'` dan `'unsafe-eval'`; ini adalah kompromi CSP yang dicatat dan perlu ditinjau bila konfigurasi Livewire berubah. HSTS dikirim hanya ketika `APP_ENV=production`.
+
+Kunci blind index wajib disetel melalui `PATIENT_HASH_KEY` pada secret store server dan berbeda dari `APP_KEY`. Nilai ini tidak disediakan dalam repositori; rotasi kunci membutuhkan penghitungan ulang hash telepon/NIK dari data yang didekripsi dan HMAC `active_key` kunjungan aktif dalam proses pemeliharaan terkendali.
 
 ## 5. Retensi dan hak subjek data
 

@@ -41,6 +41,10 @@
                     @can('review-audit-logs')
                         <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('admin.audit') }}">Riwayat aktivitas</a>
                     @endcan
+                    @can('manage-patients')
+                        <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('patients.index') }}">Pasien</a>
+                        <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('visits.create') }}">Daftar kunjungan</a>
+                    @endcan
                     @auth
                         @can('change-own-password', auth()->user())
                             <a class="rounded text-teal-900 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-teal-700" href="{{ route('account.password') }}">Ubah kata sandi</a>

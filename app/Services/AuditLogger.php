@@ -13,7 +13,8 @@ class AuditLogger
     /** @var list<string> */
     private const SAFE_FIELD_NAMES = [
         'name', 'email', 'role', 'is_active', 'code', 'daily_quota', 'poli_id',
-        'doctor_id', 'day_of_week', 'start_time', 'end_time', 'value',
+        'doctor_id', 'day_of_week', 'start_time', 'end_time', 'value', 'full_name',
+        'birth_date', 'sex', 'phone', 'nik', 'consent_at', 'patient_id', 'visit_date', 'source',
     ];
 
     /** @param list<string> $changedFields */

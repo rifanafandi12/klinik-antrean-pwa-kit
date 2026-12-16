@@ -87,3 +87,9 @@ Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya 
 | 2026-12-15 | Rollback seluruh migrasi (MySQL 8.4.3) | Lulus | `php artisan migrate:rollback --step=6 --env=testing --force` membatalkan seluruh enam migrasi; `migrate --seed` menerapkan ulang dan menjalankan seeder |
 | 2026-12-15 | Pemeriksaan kode (SQLite) | Lulus | `composer ci:check`: Pint, Larastan tanpa error, 26 test dan 314 assertion |
 | 2026-12-15 | Build dan audit dependensi | Lulus | `npm run build`, `composer audit`, `npm audit --audit-level=high`; tidak ditemukan advisori |
+| 2026-12-16 | Migrasi, seeding, dan rollback (MySQL 8.4.3) | Lulus | `migrate --seed`, rollback seluruh delapan migrasi dengan `migrate:rollback --step=8`, migrasi dan seeding ulang; seeder dijalankan kembali tanpa duplikasi |
+| 2026-12-16 | Feature test Pest (SQLite) | Lulus | `composer ci:check`: 45 test, 476 assertion; satu test konkurensi dilewati karena hanya dijalankan pada MySQL |
+| 2026-12-16 | Feature test Pest (MySQL 8.4.3) | Lulus | `php vendor/bin/pest --configuration=phpunit.mysql.xml`; 46 test, 479 assertion termasuk pendaftaran serentak |
+| 2026-12-16 | Pint dan Larastan | Lulus | `composer ci:check`; Pint dan Larastan tanpa error |
+| 2026-12-16 | Build, server Vite, dan audit dependensi | Lulus | `npm run build`; aset JavaScript dev server merespons HTTP 200; `composer audit` dan `npm audit --audit-level=high` tanpa advisori |
+| 2026-12-16 | Instalasi Composer lokal | Terbatas | Lockfile valid dan tidak ada paket yang berubah. `composer install` tertahan pada pembuatan autoload teroptimasi di Windows; `composer install --no-scripts --no-autoloader` dan `composer validate --no-check-publish` lulus. Tidak ada perubahan `composer.lock`. |

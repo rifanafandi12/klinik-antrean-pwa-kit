@@ -50,7 +50,7 @@ erDiagram
 ### patients
 | Kolom | Tipe | Catatan |
 |---|---|---|
-| patient_number | varchar(20) unique | dihasilkan sistem, contoh P-000123 |
+| patient_number | varchar(20) unique | dihasilkan sistem, contoh P-A1B2C3D4E5F6G7H8J9 |
 | full_name | varchar(150) index | |
 | birth_date | date | |
 | sex | varchar(10) null | |
@@ -63,6 +63,8 @@ erDiagram
 
 Tidak ada kolom alamat dan tidak ada data medis.
 
+Nomor pasien menggunakan awalan `P-` dan 18 karakter acak dari generator kriptografis Laravel, dengan batasan unik dan percobaan ulang terbatas bila bertabrakan. Nilai tersebut tidak diturunkan dari ID atau jumlah rekaman sehingga tidak mengungkap urutan pendaftaran.
+
 ### visits
 | Kolom | Tipe | Catatan |
 |---|---|---|
@@ -73,7 +75,7 @@ Tidak ada kolom alamat dan tidak ada data medis.
 | source | varchar(10) | counter atau online |
 | created_by | fk users null | null untuk online |
 
-Indeks: (visit_date, poli_id). Aturan BR-02 ditegakkan di aksi dan dengan indeks unik parsial atau pemeriksaan dalam transaksi.
+Indeks: (visit_date, poli_id). Untuk mempertahankan batasan satu kunjungan aktif yang sama di MySQL dan SQLite, `active_key` berisi HMAC dengan konteks `active-visit:v1` dari ID pasien, poli, dan tanggal untuk kunjungan aktif dan dijaga unik. Kunci memakai `PATIENT_HASH_KEY` agar rotasi `APP_KEY` tidak melemahkan batasan; prosedur rotasi `PATIENT_HASH_KEY` harus menghitung ulang hash pasien dan `active_key` dalam pemeliharaan terkontrol. `cancelled_at` nullable menandai pembatalan; saat kunjungan dibatalkan pada Prompt 4, `active_key` wajib diatur null dalam transaksi yang sama. Aksi tetap memeriksa BR-02 dalam transaksi dan indeks unik menjadi pengaman untuk permintaan bersamaan. `source` memakai enum PHP `VisitSource` dengan nilai `counter` atau `online`.
 
 ### queue_tickets
 | Kolom | Tipe | Catatan |

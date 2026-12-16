@@ -16,6 +16,7 @@ it('applies the documented role matrix and denies unlisted access', function ():
         'review-audit-logs' => [Role::Admin],
         'manage-patients' => [Role::Admin, Role::Registrar],
         'register-visits' => [Role::Admin, Role::Registrar],
+        'delete-patients' => [Role::Admin],
         'view-queue' => [Role::Admin, Role::Registrar, Role::Nurse],
         'call-queue' => [Role::Admin, Role::Nurse],
         'cancel-queue' => [Role::Admin, Role::Registrar],

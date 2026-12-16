@@ -5,6 +5,8 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 ## [Unreleased]
 
 ### Added
+- Migrasi dan model pasien serta kunjungan, nomor pasien acak, pencarian melalui HMAC, enkripsi nomor identitas, formulir dan halaman detail terlindungi, pencatatan consent, serta pencegahan kunjungan ganda lintas MySQL/SQLite.
+- Actions pasien/kunjungan, pembatasan akses untuk nurse dan manager, test privasi, serta opsi `PATIENT_HASH_KEY` tanpa nilai rahasia.
 - Login/logout Laravel, throttle per surel dan IP, pengelolaan akun dan kata sandi, Policy/Gate per peran, audit log append-only dengan filter, perintah admin pertama untuk produksi, serta header keamanan.
 - Matriks akses awal di PRD dan kebijakan seed akun demo yang membatasi pembuatan akun ke `local` dan `testing`.
 - Skema dan model master data poli, loket, dokter, jadwal dokter, pengaturan, enum peran, factory fiktif, serta seeder idempoten dengan akun contoh untuk setiap peran.
