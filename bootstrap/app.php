@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\EnsureDisplayPaired;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,7 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['active' => EnsureActiveUser::class]);
+        $middleware->alias([
+            'active' => EnsureActiveUser::class,
+            'display.paired' => EnsureDisplayPaired::class,
+        ]);
         $middleware->append(SecurityHeaders::class);
         $middleware->redirectGuestsTo('/login');
     })

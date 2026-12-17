@@ -2,13 +2,18 @@
 
 declare(strict_types=1);
 
-it('renders the Indonesian home page and login link', function (): void {
-    $this->get(route('home'))
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+it('renders the authenticated Indonesian home page', function (): void {
+    $this->actingAs(User::factory()->create())->get(route('home'))
         ->assertOk()
         ->assertSee('lang="id"', false)
-        ->assertSee('Klinik Pratama')
-        ->assertSee('Masuk menggunakan akun')
-        ->assertSee(route('login'));
+        ->assertSee('Selamat datang')
+        ->assertSee('Pilih menu sesuai peran Anda')
+        ->assertSee('Keluar');
 });
 
 it('uses the Indonesian locale and clinic timezone', function (): void {

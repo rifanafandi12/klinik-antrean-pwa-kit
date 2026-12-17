@@ -135,7 +135,7 @@ it('seeds example accounts and master data idempotently', function (): void {
         DoctorSchedule::query()->count(), Setting::query()->count(),
     ];
 
-    expect($first)->toBe([4, 2, 2, 2, 2, 5])
+    expect($first)->toBe([4, 2, 2, 2, 2, 4])
         ->and($second)->toBe($first)
         ->and(User::query()->where('role', Role::Admin->value)->exists())->toBeTrue()
         ->and(DB::table('users')->where('password', 'password')->exists())->toBeFalse();

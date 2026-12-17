@@ -14,7 +14,7 @@ class SecurityHeaders
     {
         /** @var Response $response */
         $response = $next($request);
-        $scriptSources = ["'self'", "'unsafe-inline'", "'unsafe-eval'"];
+        $scriptSources = ["'self'", "'unsafe-inline'"];
         $connectSources = ["'self'"];
 
         if (config('app.env') === 'local') {
@@ -36,6 +36,7 @@ class SecurityHeaders
         ]);
 
         $response->headers->set('Content-Security-Policy', $policy);
+        $response->headers->set('Cache-Control', 'no-store, private');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'no-referrer');

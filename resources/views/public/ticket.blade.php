@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#0f766e">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <meta http-equiv="Cache-Control" content="no-store">
     <title>Tiket Antrean - Sistem Antrean Klinik</title>
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))

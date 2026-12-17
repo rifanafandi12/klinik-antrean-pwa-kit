@@ -3,10 +3,6 @@
         <p class="text-sm font-semibold uppercase tracking-wide text-teal-800">Administrasi</p>
         <h1 id="judul-halaman" class="mt-1 text-3xl font-bold tracking-tight text-slate-950">Data {{ $title }}</h1>
         <p class="mt-2 max-w-2xl text-slate-700">Kelola data {{ strtolower($title) }} klinik. Semua kolom bertanda wajib harus diisi.</p>
-        @if ($resource === 'pengaturan')
-            <button type="button" wire:click="rotateDisplayKey" wire:confirm="Putar kunci layar? Layar lama akan berhenti bekerja." class="mt-4 min-h-11 rounded-md border border-teal-800 px-4 font-semibold text-teal-950 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-700">Putar kunci layar antrean</button>
-            <p class="mt-2 text-sm text-slate-700">Kunci baru tampil pada formulir setelah diputar. Simpan di perangkat layar; jangan kirim lewat saluran publik.</p>
-        @endif
     </header>
 
     @if ($notice !== '')
@@ -15,6 +11,26 @@
     @error('form')
         <p role="alert" class="rounded-md border border-red-800 bg-red-50 p-3 text-red-950">{{ $message }}</p>
     @enderror
+
+    @if ($resource === 'pengaturan')
+        <section class="space-y-4 rounded-xl border border-slate-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="judul-pairing-layar">
+            <div>
+                <h2 id="judul-pairing-layar" class="text-xl font-semibold text-slate-950">Perangkat layar antrean</h2>
+                <p class="mt-2 max-w-3xl text-sm text-slate-700">Buat tautan sekali pakai untuk memasangkan perangkat kiosk. Tautan berlaku 10 menit. Cookie perangkat berlaku 30 hari dan dapat dicabut kapan saja.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <button type="button" wire:click="createDisplayPairing" class="min-h-11 rounded-md bg-teal-800 px-4 font-semibold text-white hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2">Buat tautan pairing</button>
+                <button type="button" wire:click="revokeDisplayPairings" wire:confirm="Cabut semua perangkat layar yang pernah dipasangkan?" class="min-h-11 rounded-md border border-red-800 px-4 font-semibold text-red-900 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-800 focus:ring-offset-2">Cabut seluruh pairing</button>
+            </div>
+            @if ($displayPairingUrl !== '')
+                <div>
+                    <label for="display-pairing-url" class="mb-1 block font-medium text-slate-900">Tautan pairing, gunakan sebelum kedaluwarsa</label>
+                    <input id="display-pairing-url" type="url" readonly value="{{ $displayPairingUrl }}" class="min-h-11 w-full rounded-md border border-slate-500 bg-slate-50 px-3 text-slate-950 focus:outline-none focus:ring-2 focus:ring-teal-700">
+                    <p class="mt-1 text-sm text-slate-700">Tautan mengandung kredensial sementara. Masukkan hanya pada perangkat kiosk klinik dan hapus dari riwayat peramban setelah dipasangkan.</p>
+                </div>
+            @endif
+        </section>
+    @endif
 
     <section class="rounded-xl border border-slate-300 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="judul-formulir">
         <h2 id="judul-formulir" class="text-xl font-semibold text-slate-950">{{ $recordId === null ? 'Tambah data' : 'Ubah data' }}</h2>
@@ -79,8 +95,6 @@
                                         {{ $record->is_active ? 'Aktif' : 'Tidak aktif' }}
                                     @elseif ($column === 'day_of_week')
                                         {{ $this->dayLabel($record->day_of_week) }}
-                                    @elseif ($resource === 'pengaturan' && $record->key === 'display_access_key' && $column === 'value')
-                                        Kunci rahasia tersimpan
                                     @else
                                         {{ data_get($record, $column) ?? '—' }}
                                     @endif

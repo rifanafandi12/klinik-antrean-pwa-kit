@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AuthenticatedSessionController;
+use App\Http\Controllers\DisplayPairingController;
 use App\Http\Controllers\PublicDisplayController;
 use App\Http\Controllers\PublicTicketController;
 use App\Http\Controllers\ReportCsvController;
@@ -22,10 +23,14 @@ use App\Livewire\Reports\DailyReports;
 use App\Livewire\Visits\RegisterVisitPage;
 use Illuminate\Support\Facades\Route;
 
-Route::livewire('/', Home::class)->middleware('active')->name('home');
+Route::livewire('/', Home::class)->middleware(['auth', 'active'])->name('home');
 Route::livewire('/daftar', PublicRegistration::class)->name('public.registration');
-Route::get('/display/data', [PublicDisplayController::class, 'data'])->name('public.display.data');
-Route::get('/display', [PublicDisplayController::class, 'show'])->name('public.display');
+Route::get('/display/pair/{token}', DisplayPairingController::class)
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->middleware('throttle:10,1')
+    ->name('public.display.pair');
+Route::get('/display/data', [PublicDisplayController::class, 'data'])->middleware('display.paired')->name('public.display.data');
+Route::get('/display', [PublicDisplayController::class, 'show'])->middleware('display.paired')->name('public.display');
 Route::get('/tiket/{token}', [PublicTicketController::class, 'show'])->middleware('throttle:60,1')->name('public.ticket');
 
 Route::middleware('guest')->group(function (): void {

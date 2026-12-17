@@ -5,8 +5,11 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 ## [Unreleased]
 
 ### Added
+- PWA-lite dengan manifest dan ikon pemasangan, service worker cache aset terbatas, halaman prosedur offline, dan tombol layar penuh kiosk.
+- Pairing kiosk sekali pakai berumur 10 menit dengan cookie terproteksi, audit pencabutan, penghapusan cache saat logout, inventaris route publik, dan test CSP tanpa `unsafe-eval`.
+- Pembaruan transitive Guzzle dan Symfony untuk menutup advisori Composer yang terbit pada 2026-12-17; tidak ada dependensi langsung baru.
 - Allowlist tiket publik dengan loket hanya saat dipanggil/dilayani, metrik laporan dengan penyebut `done + no_show`, jumlah belum selesai dan label sementara hari berjalan, serta perintah audit penutupan tiket hari sebelumnya yang dijadwalkan pukul 00:10 WIB.
-- Layar antrean publik dengan kunci akses yang dapat diputar admin, pendaftaran online same-day dengan kuota/rate limit dan honeypot, pasien belum terverifikasi serta verifikasi/penggabungan manual, tiket publik kedaluwarsa WIB, laporan agregat per poli, ekspor CSV aman dari formula, migrasi `verified_at`, test privasi dan akses.
+- Layar antrean publik dengan pairing kiosk, pendaftaran online same-day dengan kuota/rate limit dan honeypot, pasien belum terverifikasi serta verifikasi/penggabungan manual, tiket publik kedaluwarsa WIB, laporan agregat per poli, ekspor CSV aman dari formula, migrasi `verified_at`, test privasi dan akses.
 - Penerbitan tiket antrean atomik berbasis tanggal layanan WIB, state machine status tunggal, aksi panggil/panggil ulang/layani/selesai/batal/pulihkan, pencatatan timestamp dan audit, papan antrean Livewire minim data, serta seeder antrean fiktif lokal/testing.
 - Test tabel transisi penuh, siklus dan otorisasi antrean, pemulihan no-show dengan pemeriksaan kunjungan aktif, pergantian tanggal WIB, serta alokasi serentak 20 proses pada MySQL.
 - Migrasi dan model pasien serta kunjungan, nomor pasien acak, pencarian melalui HMAC, enkripsi nomor identitas, formulir dan halaman detail terlindungi, pencatatan consent, serta pencegahan kunjungan ganda lintas MySQL/SQLite.

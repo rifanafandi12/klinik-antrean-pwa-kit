@@ -108,3 +108,51 @@ Setiap test diberi referensi ID kebutuhan pada nama atau deskripsinya (misalnya 
 | 2026-12-16 | Feature test Pest (SQLite) | Lulus | `vendor/bin/pest --compact`; 107 test, 791 assertion. Dua test konkurensi MySQL dilewati pada SQLite. |
 | 2026-12-16 | Feature test Pest (MySQL 8.4.3) | Lulus | `vendor/bin/pest --configuration=phpunit.mysql.xml --compact`; 109 test, 798 assertion, termasuk laporan, allowlist tiket, penutupan otomatis, dan scheduler. |
 | 2026-12-16 | Pint, Larastan, build, dan audit dependensi | Lulus | `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --no-progress`, `npm run build`, `composer audit`, dan `npm audit --audit-level=high`; tanpa error atau advisori. |
+
+### Hasil Prompt 6 (2026-12-17)
+
+#### Daftar periksa keamanan sebelum rilis
+
+| Butir docs/04 bagian 8 | Hasil | Bukti dan batasan |
+|---|---|---|
+| Seluruh route sensitif memakai autentikasi dan policy | Lulus | `RouteSecurityInventoryTest` memeriksa semua route Laravel. Endpoint publik memiliki kontrol token, pairing, middleware, atau tanda tangan sesuai fungsi; aset offline diuji terpisah. |
+| Test 403 untuk peran tanpa hak | Lulus | Feature test matriks otorisasi yang ada tetap lulus; test pairing memeriksa pembatasan admin. |
+| Tidak ada data pribadi di layar publik, tiket, log, atau URL | Lulus | Test allow-list layar/tiket serta sentinel pasien lulus. URL kiosk akhir tidak mengandung token atau query key. Path pairing sementara adalah kredensial, bukan data pasien, dan berlaku sekali selama 10 menit. |
+| Kolom sensitif terenkripsi di database | Lulus | Test pasien yang membaca nilai mentah database tetap lulus pada SQLite dan MySQL 8.4.3. |
+| HTTPS dan header keamanan aktif | Tidak berlaku pada host lokal | Header CSP, HSTS produksi, Referrer-Policy, X-Content-Type-Options, dan frame protection diuji pada aplikasi. Lighthouse memakai `localhost` HTTP; TLS server dan HSTS melalui reverse proxy belum dapat diverifikasi sebelum deployment. |
+| Backup dan restore teruji | Tidak berlaku pada lingkungan ini | Tidak ada layanan atau snapshot backup deployment yang tersedia. Uji prosedur backup/restore pada server staging dengan database terisolasi sebelum rilis; jangan memakai basis data klinik untuk latihan. |
+| Composer dan npm audit | Lulus | `composer audit` dan `npm audit --audit-level=high` tidak menemukan advisori. |
+| APP_DEBUG=false dan `.env` tidak masuk repositori | Tidak berlaku untuk konfigurasi produksi | `.env` diabaikan Git dan tidak terlacak; `.env.example` menetapkan `APP_DEBUG=false`. `.env` pengembangan lokal saat ini mengaktifkan debug; tidak ada konfigurasi server produksi untuk diperiksa. Pastikan `APP_DEBUG=false` pada secret store deployment. |
+
+#### Lighthouse
+
+Lighthouse dijalankan terhadap server lokal terisolasi dengan basis data SQLite sementara, `APP_ENV=production`, dan `APP_DEBUG=false`. Root `/` sekarang memerlukan login sehingga pengukuran root berakhir di `/login`. Tautan pairing sekali pakai mengalihkan kiosk ke `/display`; hasil URL final tidak menyimpan token atau query string.
+
+| Halaman yang diminta | URL akhir yang diukur | Lighthouse | Performance | Accessibility | PWA / installable |
+|---|---|---:|---:|---:|---|
+| `/` (beranda terlindungi) | `/login` | 13.8.0 | 53 (run awal 93) | 92 | Kategori PWA tidak tersedia pada versi 13 |
+| `/display` melalui pairing | `/display` | 13.8.0 | 100 | 100 | Kategori PWA tidak tersedia pada versi 13 |
+| `/` (beranda terlindungi) | `/login` | 11.7.1 | 84 (run awal 87) | 90 | Skor kategori PWA 100; audit `installable-manifest` lulus |
+| `/display` melalui pairing | `/display` | 11.7.1 | 100 | 100 | Skor kategori PWA 100; audit `installable-manifest` lulus |
+
+Skor adalah angka hasil run lokal apa adanya, bukan target kualitas atau jaminan hasil pada perangkat klinik. Nilai Performance beranda berubah antara dua run lokal (93 lalu 53 pada versi 13.8.0, 87 lalu 84 pada versi 11.7.1); nilai terbaru dan nilai awal dicatat tanpa dirata-ratakan. Lighthouse 11.7.1 dipakai khusus untuk kategori PWA karena Lighthouse 13.8.0 sudah menghapus kategori tersebut. Run lokal membuktikan audit manifest, bukan pemasangan pada perangkat nyata. Sebelum rilis, jalankan Chrome Lighthouse pada domain HTTPS staging, lalu verifikasi pemasangan melalui menu browser.
+
+#### Pemeriksaan PWA manual sebelum rilis
+
+1. Buka `/` dan `/display` melalui domain staging HTTPS; cek tombol instalasi atau menu “Tambahkan ke layar utama”.
+2. Pada DevTools > Application, pastikan manifest dan tiga ikon valid serta service worker berstatus aktif.
+3. Periksa Cache Storage: hanya cache `klinik-pwa-v1` dengan `offline.html` dan tiga ikon yang boleh ada; tidak boleh ada halaman pasien, JSON, tiket, atau respons antrean.
+4. Logout dan pastikan cache `klinik-pwa-*` hilang. Matikan jaringan, buka navigasi baru, pastikan prosedur manual tampil tanpa data pasien.
+5. Pasangkan kiosk melalui tautan admin; pastikan URL berubah menjadi `/display`, cookie `klinik_display` memiliki HttpOnly/SameSite=Lax dan Secure di HTTPS, lalu uji cabut pairing.
+
+Suite otomatis menguji allow-list cache dan tidak adanya operasi simpan respons dinamis. Pengujian lintas browser pada perangkat Android/iOS serta verifikasi offline nyata tetap bagian dari pemeriksaan staging.
+
+| Tanggal | Jenis | Hasil | Catatan |
+|---|---|---|---|
+| 2026-12-17 | Pest SQLite | Lulus | 114 test, 867 assertion; dua test konkurensi khusus MySQL dilewati. |
+| 2026-12-17 | Pest MySQL 8.4.3 (`phpunit.mysql.xml`) | Lulus | 116 test, 874 assertion pada instance MySQL sementara dengan datadir terisolasi, setelah patch dependency. |
+| 2026-12-17 | Migrasi dan rollback MySQL 8.4.3 | Lulus | Seluruh 13 migrasi dan seed berjalan; dua migrasi Prompt 6 di-rollback bersama dalam batch terakhir lalu dipasang ulang dan seed diulang. |
+| 2026-12-17 | Pint dan Larastan | Lulus | `vendor/bin/pint --test` dan `vendor/bin/phpstan analyse --no-progress`. |
+| 2026-12-17 | Build, instalasi, dan audit | Parsial | `npm install`, `npm run build`, `composer validate --no-check-publish`, audit Composer dan npm lulus setelah pembaruan patch transitive. `composer install` dengan autoloader teroptimasi berjalan sangat lama di Windows; `composer update ... --no-scripts --no-autoloader` memasang 8 pembaruan, menulis lockfile, dan audit Composer bersih. `composer install --no-scripts --no-autoloader` memverifikasi lockfile dan tidak mengubah paket. Tidak ada paket langsung baru. |
+| 2026-12-17 | Lighthouse Performance, Accessibility, PWA | Lulus pengukuran | Angka nyata dicatat pada tabel Lighthouse di atas. Pengukuran memakai localhost HTTP dan route `/` berakhir di login. |
+| 2026-12-17 | Pemeriksaan TLS, backup restore, produksi | Tidak berlaku | Lingkungan lokal tidak memiliki endpoint HTTPS staging, layanan backup, atau secret store produksi. Ikuti langkah manual sebelum rilis. |

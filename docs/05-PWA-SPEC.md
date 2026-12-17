@@ -1,55 +1,34 @@
-# Spesifikasi PWA
+# Spesifikasi PWA-lite
 
-## 1. Prinsip
+## Tujuan
 
-PWA di sini berfungsi sebagai aplikasi yang dapat dipasang dan memuat cepat. Karena aplikasi memuat data pasien, **sistem tidak dirancang untuk bekerja offline penuh**. Saat offline, pengguna melihat halaman penjelasan dan menjalankan prosedur manual cadangan (NFR-06).
+PWA-lite dapat dipasang, menampilkan layar kiosk di `/display`, dan menyediakan prosedur manual ketika perangkat offline. Aplikasi tidak bekerja offline dan tidak menyimpan halaman atau data antrean untuk digunakan kemudian.
 
-## 2. Manifest
+## Manifest dan ikon
 
-Berkas `public/manifest.webmanifest` (atau dihasilkan oleh plugin PWA untuk Vite):
+`public/manifest.webmanifest` memakai bahasa `id`, `display: standalone`, nama singkat Antrean Klinik, dan tiga ikon PNG: 192x192, 512x512, serta 512x512 dengan `purpose: maskable`. Layout aplikasi, publik, tiket, dan layar kiosk menautkan manifest. Pemasangan memerlukan HTTPS atau localhost; browser menyediakan perintah pemasangan.
 
-| Properti | Nilai |
-|---|---|
-| name | Antrean Klinik |
-| short_name | Antrean |
-| start_url | `/` |
-| scope | `/` |
-| display | `standalone` |
-| orientation | `any` |
-| lang | `id` |
-| theme_color dan background_color | ditentukan pada rancangan UI |
-| icons | 192x192, 512x512, dan versi maskable |
+## Service worker
 
-Sertakan `<link rel="manifest">`, `theme-color`, dan ikon Apple touch pada layout.
+`public/service-worker.js` ditulis tangan tanpa plugin PWA. Ia hanya menyimpan `offline.html` dan tiga ikon pada cache bernama versi. Saat aktivasi, cache versi lama dengan awalan aplikasi dihapus. Navigasi selalu meminta jaringan; jika gagal, service worker menampilkan halaman prosedur offline. Permintaan selain navigasi dan ikon diteruskan langsung ke jaringan dan responsnya tidak disimpan.
 
-## 3. Service worker
+Saat logout, JavaScript meminta service worker menghapus seluruh cache aplikasi dan menunggu konfirmasi sebelum mengirim formulir logout. Jika jaringan kemudian terputus sebelum halaman offline sempat di-cache kembali, service worker memiliki salinan statis prosedur yang dikembalikan langsung tanpa menyimpannya ke cache. Perubahan service worker aktif melalui mekanisme pembaruan browser standar.
 
-| Jenis sumber daya | Strategi |
-|---|---|
-| Aset build statis (CSS, JS, font, ikon) | Precache dengan versi, pembaruan saat deploy |
-| Halaman HTML terautentikasi | Jangan di-cache. Selalu jaringan |
-| Respons yang memuat data pasien atau tiket | Jangan di-cache |
-| Layar antrean (`/display`) | Jaringan dahulu; jika gagal tampilkan status "menunggu koneksi" tanpa data lama |
-| Navigasi saat offline | Tampilkan `offline.html` statis berisi prosedur manual |
+## Prosedur offline
 
-Aturan: service worker hanya melayani dari cache untuk aset statis dan `offline.html`. Pemeriksaan ini diuji secara manual di DevTools dan didokumentasikan.
+`public/offline.html` berisi langkah kerja manual untuk petugas. Halaman ini tidak memuat data pasien. Saat koneksi putus, petugas menggunakan kartu antrean kertas, menyimpan lembar kendali di tempat terkunci, memanggil pasien hanya dengan nomor antrean, lalu merekonsiliasi catatan setelah jaringan pulih.
 
-Alur pembaruan: deteksi versi baru, tampilkan pesan "Pembaruan tersedia" dengan tombol muat ulang. Jangan memaksa muat ulang saat pengguna sedang mengisi formulir.
+## Layar kiosk dan pairing
 
-Saat logout: hapus cache dinamis dan state lokal.
+`/display` menampilkan kode antrean, nama poli, dan nama loket. Endpoint `/display/data` hanya mengirim tiga bidang itu dan memperbarui layar setiap empat detik. Tombol aksesibel mengaktifkan mode fullscreen setelah tindakan petugas karena peramban mensyaratkan interaksi pengguna. Kiosk harus online untuk menerima perubahan.
 
-## 4. Pemasangan
+Admin membuat tautan pairing sekali pakai dari halaman Pengaturan. Token acak berlaku 10 menit. Setelah digunakan, server menyetel cookie HttpOnly, SameSite=Lax, Secure di produksi, lalu mengarahkan kiosk ke `/display` tanpa token. Cookie pairing berlaku 30 hari dan seluruh perangkat dapat dicabut admin. Kunci URL lama tidak lagi diterima.
 
-- Syarat: HTTPS, manifest valid, service worker terdaftar.
-- Tampilkan ajakan pasang yang tidak mengganggu (tombol pada menu), bukan jendela otomatis.
+## Pemeriksaan
 
-## 5. Mode layar antrean
+- Test memeriksa manifest dan ukuran ikon.
+- Test memeriksa allow-list aset service worker, strategi jaringan untuk navigasi, penghapusan cache saat logout, serta isi halaman offline.
+- Pemeriksaan manual dengan DevTools memastikan halaman pasien dan JSON tidak berada di Cache Storage, logout mengosongkan cache aplikasi, dan mode offline menampilkan prosedur.
+- Lighthouse dicatat apa adanya pada catatan hasil `docs/07-TESTING.md`; tidak ada target skor buatan.
 
-Rute `/display?key=...` untuk perangkat kiosk: layar penuh, teks besar, kontras tinggi, pembaruan fetch setiap empat detik, tanpa kontrol navigasi, dan tidak memuat data lama ketika koneksi gagal. Kunci acak minimal 64 karakter dikelola admin pada pengaturan. `Referrer-Policy: no-referrer` dipasang karena kunci berada di URL. Penerapan Screen Wake Lock belum dilakukan dan dapat ditambahkan bila dukungan browser klinik telah dipastikan.
-
-## 6. Penerimaan
-
-- Lighthouse kategori PWA: installable lolos, service worker dan manifest valid.
-- Lighthouse Performance dan Accessibility pada halaman utama dan layar antrean dengan target internal 90 atau lebih (ukur dan catat hasil nyata).
-- Uji manual: matikan jaringan, halaman offline muncul, tidak ada data pasien dari cache.
-- Notifikasi push dan sinkronisasi latar belakang di luar lingkup versi 1.
+Notifikasi push, sinkronisasi latar belakang, antrean offline, dan penyimpanan respons dinamis berada di luar lingkup.

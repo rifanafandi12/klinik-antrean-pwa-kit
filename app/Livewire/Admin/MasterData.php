@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Livewire\Admin;
 
+use App\Actions\Display\CreateDisplayPairing;
+use App\Actions\Display\RevokeDisplayPairings;
 use App\Actions\MasterData\DeleteMasterDataRecord;
 use App\Actions\MasterData\SaveMasterDataRecord;
 use App\Models\Counter;
@@ -11,11 +13,12 @@ use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\Poli;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -36,6 +39,9 @@ class MasterData extends Component
     public ?int $recordId = null;
 
     public string $notice = '';
+
+    #[Locked]
+    public string $displayPairingUrl = '';
 
     /** @var array<string, array<string, mixed>> */
     private const RESOURCES = [
@@ -100,14 +106,12 @@ class MasterData extends Component
     public function edit(int $id): void
     {
         $record = $this->newModel()->newQuery()->findOrFail($id);
+        abort_if($record instanceof Setting && $record->key === 'display_access_key', Response::HTTP_NOT_FOUND);
         Gate::authorize('view', $record);
         $this->recordId = $record->getKey();
         $this->form = [];
         foreach ($this->fieldNames() as $field) {
             $value = $record->getAttribute($field);
-            if ($record instanceof Setting && $record->key === 'display_access_key' && $field === 'value') {
-                $value = '';
-            }
             $this->form[$field] = ($this->definition()['fields'][$field]['type'] ?? null) === 'time'
                 && is_string($value)
                 ? substr($value, 0, 5)
@@ -154,6 +158,7 @@ class MasterData extends Component
     public function delete(int $id, DeleteMasterDataRecord $delete): void
     {
         $record = $this->newModel()->newQuery()->findOrFail($id);
+        abort_if($record instanceof Setting && $record->key === 'display_access_key', Response::HTTP_NOT_FOUND);
         Gate::authorize('delete', $record);
 
         try {
@@ -176,17 +181,30 @@ class MasterData extends Component
         $this->resetValidation();
     }
 
-    public function rotateDisplayKey(SaveMasterDataRecord $save): void
+    public function createDisplayPairing(CreateDisplayPairing $create): void
     {
         Gate::authorize('manage-master-data');
         abort_unless($this->resource === 'pengaturan', Response::HTTP_FORBIDDEN);
+        $actor = Auth::user();
+        abort_unless($actor instanceof User, Response::HTTP_FORBIDDEN);
 
-        $key = Str::random(64);
-        $setting = Setting::query()->firstOrNew(['key' => 'display_access_key']);
-        $save($setting, ['key' => 'display_access_key', 'value' => $key, 'is_active' => true]);
-        $this->recordId = (int) $setting->getKey();
-        $this->form = ['key' => 'display_access_key', 'value' => $key, 'is_active' => true];
-        $this->notice = 'Kunci berhasil diputar. Salin dan simpan kunci ini sekarang; nilai lama langsung tidak berlaku.';
+        $pairing = $create($actor);
+        $this->displayPairingUrl = $pairing['url'];
+        $this->notice = 'Tautan pairing berlaku sampai pukul '.$pairing['expires_at'].' WIB dan hanya dapat digunakan sekali.';
+    }
+
+    public function revokeDisplayPairings(RevokeDisplayPairings $revoke): void
+    {
+        Gate::authorize('manage-master-data');
+        abort_unless($this->resource === 'pengaturan', Response::HTTP_FORBIDDEN);
+        $actor = Auth::user();
+        abort_unless($actor instanceof User, Response::HTTP_FORBIDDEN);
+
+        $count = $revoke($actor);
+        $this->displayPairingUrl = '';
+        $this->notice = $count > 0
+            ? 'Seluruh pairing layar telah dicabut.'
+            : 'Tidak ada pairing layar aktif.';
     }
 
     /** @return array<string, mixed> */
@@ -210,10 +228,9 @@ class MasterData extends Component
                 'day_of_week' => ['required', 'integer', 'between:0,6'],
                 'start_time' => ['required', 'date_format:H:i'],
                 'end_time' => ['required', 'date_format:H:i', 'after:form.start_time'],
-                'key' => ['required', 'string', 'max:100', Rule::unique('settings', 'key')->ignore($this->recordId)],
+                'key' => ['required', 'string', 'max:100', 'not_in:display_access_key', Rule::unique('settings', 'key')->ignore($this->recordId)],
                 'value' => match ($this->resource === 'pengaturan' ? ($this->form['key'] ?? null) : null) {
                     'max_recall' => ['required', 'integer', 'between:1,255'],
-                    'display_access_key' => ['required', 'string', 'min:64', 'max:128', 'regex:/^[A-Za-z0-9]+$/'],
                     default => ['required', 'string', 'max:5000'],
                 },
                 'is_active' => ['boolean'],
@@ -234,6 +251,7 @@ class MasterData extends Component
             '*.integer' => ':attribute harus berupa angka bulat.',
             '*.exists' => 'Pilihan :attribute tidak tersedia.',
             '*.unique' => ':attribute sudah digunakan.',
+            '*.not_in' => ':attribute menggunakan nama pengaturan yang dicadangkan.',
             '*.between' => 'Pilihan :attribute tidak valid.',
             '*.date_format' => 'Format :attribute harus berupa jam dan menit.',
             '*.after' => 'Jam selesai harus setelah jam mulai.',
@@ -277,7 +295,9 @@ class MasterData extends Component
     private function records(): LengthAwarePaginator
     {
         $query = $this->newModel()->newQuery();
-        if ($this->resource === 'loket') {
+        if ($this->resource === 'pengaturan') {
+            $query->where('key', '!=', 'display_access_key');
+        } elseif ($this->resource === 'loket') {
             $query->with('poli');
         } elseif ($this->resource === 'jadwal-dokter') {
             $query->with(['poli', 'doctor']);

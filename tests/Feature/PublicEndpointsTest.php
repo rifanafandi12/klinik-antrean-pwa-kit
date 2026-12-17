@@ -5,10 +5,10 @@ declare(strict_types=1);
 use App\Enums\TicketStatus;
 use App\Enums\VisitSource;
 use App\Models\Counter;
+use App\Models\DisplayPairing;
 use App\Models\Patient;
 use App\Models\Poli;
 use App\Models\QueueTicket;
-use App\Models\Setting;
 use App\Models\Visit;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,13 +76,23 @@ function publicFixtureTicket(Poli $poli, int $number, TicketStatus $status, stri
     ]);
 }
 
-it('[FR-07/NFR-01] display JSON has its own strict field allow-list and rejects an invalid screen key', function (): void {
+it('[FR-07/NFR-01] display JSON has its own strict field allow-list and requires a paired kiosk cookie', function (): void {
     $poli = Poli::factory()->create(['name' => 'Poli Contoh Publik']);
     $counter = Counter::factory()->create(['poli_id' => $poli->id, 'name' => 'Loket Contoh Publik']);
     $ticket = publicFixtureTicket($poli, 1, TicketStatus::Called, now('Asia/Jakarta')->toDateString(), $counter);
-    Setting::factory()->create(['key' => 'display_access_key', 'value' => str_repeat('a', 64), 'is_active' => true]);
+    $cookieValue = Str::random(64);
+    DisplayPairing::query()->create([
+        'pairing_token_hash' => hash('sha256', Str::random(64)),
+        'pairing_expires_at' => now()->addMinutes(10),
+        'paired_at' => now(),
+        'display_cookie_hash' => hash('sha256', $cookieValue),
+        'display_expires_at' => now()->addDays(30),
+    ]);
 
-    $response = $this->getJson('/display/data?key='.str_repeat('a', 64));
+    $this->get('/display?key='.str_repeat('a', 64))->assertNotFound();
+    $this->getJson('/display/data?key='.str_repeat('a', 64))->assertNotFound();
+
+    $response = $this->withCookie(DisplayPairing::COOKIE_NAME, $cookieValue)->withCredentials()->getJson('/display/data');
     $response->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('Referrer-Policy', 'no-referrer');
     $payload = $response->json();
 
@@ -93,8 +103,9 @@ it('[FR-07/NFR-01] display JSON has its own strict field allow-list and rejects 
     expect($body)->not->toContain('NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03');
 
     $privateValues = ['NAMA-PRIBADI-SENTINEL', '1234567890123456', '+6281234567890', '1991-02-03'];
-    $displayError = $this->get('/display?key=salah')->assertNotFound();
-    $displayJsonError = $this->get('/display/data?key=salah')->assertNotFound();
+    $badCookie = str_repeat('x', 64);
+    $displayError = $this->withCookie(DisplayPairing::COOKIE_NAME, $badCookie)->get('/display')->assertNotFound();
+    $displayJsonError = $this->withCookie(DisplayPairing::COOKIE_NAME, $badCookie)->getJson('/display/data')->assertNotFound();
     foreach ($privateValues as $privateValue) {
         expect($displayError->getContent())->not->toContain($privateValue)
             ->and($displayJsonError->getContent())->not->toContain($privateValue);

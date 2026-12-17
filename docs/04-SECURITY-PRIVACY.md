@@ -29,7 +29,7 @@ Dokumen ini menjabarkan kontrol yang diterapkan. Ini bukan klaim kepatuhan hukum
 | Serangan umum | CSRF aktif, Eloquent berparameter (cegah SQL injection), CSP dan header keamanan (HSTS, X-Content-Type-Options, Referrer-Policy, frame-ancestors) |
 | Pembatasan laju | Login dibatasi per surel dan IP; pendaftaran online per IP dan HMAC telepon; tiket per IP (60/menit) dan HMAC token (10/menit) |
 | Tiket publik | Token acak 40 karakter, hanya berlaku pada tanggal layanan WIB, pembatasan laju, `Cache-Control: no-store`; allowlist berisi kode, poli, status, dan jumlah antrean di depan; nama loket hanya saat status dipanggil atau dilayani |
-| Layar antrean | Endpoint JSON hanya berisi kode, poli, loket; kunci acak minimal 64 karakter pada pengaturan dibandingkan dengan `hash_equals`; admin dapat memutarnya |
+| Layar antrean | Endpoint JSON hanya berisi kode, poli, loket; pairing sekali pakai 10 menit; cookie HttpOnly, SameSite=Lax, Secure di produksi, hash cookie tersimpan di basis data; admin dapat mencabut seluruh pairing |
 | Pendaftaran online | Tidak mencari atau menautkan pasien lama. NIK yang sudah memiliki blind index tidak disimpan pada catatan baru, tanpa perbedaan pesan atau respons; catatan baru tetap dibuat dengan `verified_at=null` |
 | Penggabungan duplikat | Petugas registrar/admin memeriksa langsung, memindahkan kunjungan lewat Action berotorisasi, memperbarui active key, dan mencatat audit tanpa nilai pribadi |
 | Cache respons publik | Halaman tiket dan respons antrean memakai `no-store`; service worker tidak meng-cache HTML atau respons dinamis |
@@ -39,13 +39,17 @@ Dokumen ini menjabarkan kontrol yang diterapkan. Ini bukan klaim kepatuhan hukum
 
 ## 4. Audit log
 
-Peristiwa minimum: `auth.login`, `auth.logout`, `auth.failed`, `patient.created`, `patient.viewed`, `patient.updated`, `patient.deleted`, `patient.searched`, `patient.verified`, `patient.merged`, `visit.created`, `ticket.called`, `ticket.status_changed`, `ticket.auto_closed`, `report.exported`, `user.created`, `user.updated`, `user.role_changed`, `user.deactivated`, `settings.changed`.
+Peristiwa minimum: `auth.login`, `auth.logout`, `auth.failed`, `patient.created`, `patient.viewed`, `patient.updated`, `patient.deleted`, `patient.searched`, `patient.verified`, `patient.merged`, `visit.created`, `ticket.called`, `ticket.status_changed`, `ticket.auto_closed`, `report.exported`, `user.created`, `user.updated`, `user.role_changed`, `user.deactivated`, `settings.changed`, `display.pairing_created`, `display.pairings_revoked`.
 
 Setiap entri berisi pengguna (boleh kosong untuk login gagal), aksi, objek, waktu, IP, dan user-agent. Metadata hanya berisi nama kolom yang diizinkan; kolom kata sandi, token, nilai pribadi, dan isi formulir tidak dicatat. Model menolak operasi update dan delete.
 
-Header keamanan awal memakai CSP dengan `frame-ancestors 'none'`, `object-src 'none'`, dan sumber skrip/gaya lokal. Kompatibilitas Livewire/Alpine memerlukan `'unsafe-inline'` dan `'unsafe-eval'`; ini adalah kompromi CSP yang dicatat dan perlu ditinjau bila konfigurasi Livewire berubah. HSTS dikirim hanya ketika `APP_ENV=production`.
+Livewire 4 dikonfigurasi memakai build CSP-safe (`livewire.csp_safe=true`) yang menggunakan evaluator CSP Alpine. Header `script-src` tidak menyertakan `'unsafe-eval'`. `'unsafe-inline'` tetap diizinkan karena skrip kiosk saat ini ditulis di halaman `/display` dan Livewire menyisipkan gaya runtime. Izin inline memperlemah perlindungan CSP terhadap injeksi skrip; semua nilai dinamis tetap di-escape, halaman sensitif memakai `no-store`, dan kode inline harus dipindah ke aset eksternal/nonce sebelum kebijakan diperketat. Tinjau kembali bila markup atau versi Livewire berubah. `frame-ancestors 'none'`, `object-src 'none'`, `X-Content-Type-Options`, dan `Referrer-Policy: no-referrer` dipasang. HSTS dikirim hanya ketika `APP_ENV=production`; TLS tetap harus dikonfigurasi di proxy/server deployment.
 
-`/display?key=...` memuat kunci akses layar di URL. Referrer-Policy global `no-referrer` mencegah kunci dikirim ke tujuan lain melalui header Referer. Hal ini tidak menghapus kunci dari riwayat browser, tangkapan layar, atau access log reverse proxy/web server; konfigurasi server perlu menyamarkan parameter `key` bila pencatatan URL penuh diaktifkan. Respons JSON layar memakai `no-store` dan tidak memuat kunci di body.
+Kunci layar permanen tidak lagi diterima di query URL dan pengaturan lama dihapus melalui migrasi. Admin membuat tautan `/display/pair/{token}` yang berlaku 10 menit dan hanya dapat digunakan sekali. Token pairing adalah rahasia sementara dalam path URL; `Referrer-Policy: no-referrer`, respons `no-store`, masa berlaku pendek, penggunaan sekali, dan pengalihan langsung membatasi paparannya. Browser kiosk tetap dapat menyimpan entri riwayat dan access log proxy/web server dapat merekam path token. Deployment wajib meredaksi path token pairing pada access log serta menghapus riwayat perangkat setelah pairing. Jangan membagikan tautan melalui saluran publik.
+
+Cookie pairing bernilai acak, dienkripsi dan ditandatangani oleh middleware cookie Laravel, HttpOnly, SameSite=Lax, Secure di produksi, berlingkup `/display`, dan berlaku 30 hari. Basis data hanya menyimpan hash cookie. Admin dapat mencabut semua pairing; audit mencatat kejadian tanpa token atau cookie. Respons display dan JSON tidak di-cache.
+
+Public allow-list route diuji melalui `RouteSecurityInventoryTest`: login, pendaftaran online, pairing satu kali, layar yang membutuhkan cookie pairing, tiket bertoken, endpoint transport Livewire, aset frontend Livewire, dan health check. Berkas `/offline.html` adalah aset statis dan diuji terpisah. Route baru tanpa autentikasi harus dimasukkan ke allow-list dengan alasan keamanan atau build gagal. Route penyajian berkas disk lokal Laravel dinonaktifkan karena belum digunakan.
 
 Kunci blind index wajib disetel melalui `PATIENT_HASH_KEY` pada secret store server dan berbeda dari `APP_KEY`. Nilai ini tidak disediakan dalam repositori; rotasi kunci membutuhkan penghitungan ulang hash telepon/NIK dari data yang didekripsi dan HMAC `active_key` kunjungan aktif dalam proses pemeliharaan terkendali.
 
@@ -57,8 +61,9 @@ Kunci blind index wajib disetel melalui `PATIENT_HASH_KEY` pada secret store ser
 
 ## 6. Keamanan PWA
 
-- Service worker tidak men-cache HTML atau respons yang memuat data pasien (lihat dokumen 05).
-- Logout menghapus cache dinamis dan data lokal apa pun.
+- Service worker hanya men-cache `offline.html` dan ikon; halaman, HTML, JSON, tiket, serta data pasien tidak pernah disimpan (lihat dokumen 05).
+- Logout menghapus seluruh cache bernama `klinik-pwa-*`; service worker mengembalikan halaman prosedur statis tanpa cache bila kemudian offline.
+- Halaman offline berisi prosedur manual tanpa data pasien. Pairing kiosk tidak membolehkan aplikasi bekerja offline.
 
 ## 7. Insiden
 

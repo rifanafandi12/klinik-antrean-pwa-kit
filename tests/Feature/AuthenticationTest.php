@@ -19,7 +19,7 @@ use Livewire\Livewire;
 uses(RefreshDatabase::class);
 
 it('redirects guests from every private area to the Indonesian login page', function (): void {
-    foreach (['/admin/poli', '/admin/pengguna', '/admin/audit', '/akun/kata-sandi'] as $path) {
+    foreach (['/', '/admin/poli', '/admin/pengguna', '/admin/audit', '/akun/kata-sandi'] as $path) {
         $this->get($path)->assertRedirect(route('login'));
     }
 
@@ -174,12 +174,16 @@ it('adds security headers and sends HSTS only when the configured environment is
         ->and(config('session.same_site'))->toBe('lax')
         ->and(config('session.secure'))->toBeFalse();
 
-    $localResponse = $this->get(route('home'))
+    $localResponse = $this->actingAs(User::factory()->create())->get(route('home'))
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'DENY')
         ->assertHeader('Referrer-Policy', 'no-referrer');
 
     expect($localResponse->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'none'")
+        ->and($localResponse->headers->get('Content-Security-Policy'))->not->toContain("'unsafe-eval'")
+        ->and(config('livewire.csp_safe'))->toBeTrue()
+        ->and($localResponse)->assertHeader('Cache-Control', 'no-store, private')
+        ->and($localResponse->getContent())->toContain('-csp')
         ->and($localResponse->headers->has('Strict-Transport-Security'))->toBeFalse();
 
     config(['app.env' => 'production']);
