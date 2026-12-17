@@ -4,6 +4,9 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 
 ## [Unreleased]
 
+### Fixed
+- Mematok server development Vite ke `127.0.0.1:5173` agar script, stylesheet, dan HMR cocok dengan CSP lokal; port tetap mencegah Vite berpindah ke port yang tidak diizinkan.
+
 ### Added
 - PWA-lite dengan manifest dan ikon pemasangan, service worker cache aset terbatas, halaman prosedur offline, dan tombol layar penuh kiosk.
 - Pairing kiosk sekali pakai berumur 10 menit dengan cookie terproteksi, audit pencabutan, penghapusan cache saat logout, inventaris route publik, dan test CSP tanpa `unsafe-eval`.

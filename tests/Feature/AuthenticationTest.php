@@ -174,6 +174,8 @@ it('adds security headers and sends HSTS only when the configured environment is
         ->and(config('session.same_site'))->toBe('lax')
         ->and(config('session.secure'))->toBeFalse();
 
+    config(['app.env' => 'local']);
+
     $localResponse = $this->actingAs(User::factory()->create())->get(route('home'))
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'DENY')
@@ -181,11 +183,17 @@ it('adds security headers and sends HSTS only when the configured environment is
 
     expect($localResponse->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'none'")
         ->and($localResponse->headers->get('Content-Security-Policy'))->not->toContain("'unsafe-eval'")
+        ->and($localResponse->headers->get('Content-Security-Policy'))->toContain("script-src 'self' 'unsafe-inline' http://localhost:5173 http://127.0.0.1:5173")
+        ->and($localResponse->headers->get('Content-Security-Policy'))->toContain("style-src 'self' 'unsafe-inline' http://localhost:5173 http://127.0.0.1:5173")
+        ->and($localResponse->headers->get('Content-Security-Policy'))->toContain("connect-src 'self' ws://localhost:5173 ws://127.0.0.1:5173")
+        ->and($localResponse->headers->get('Content-Security-Policy'))->not->toContain('[::1]')
         ->and(config('livewire.csp_safe'))->toBeTrue()
         ->and($localResponse)->assertHeader('Cache-Control', 'no-store, private')
         ->and($localResponse->getContent())->toContain('-csp')
         ->and($localResponse->headers->has('Strict-Transport-Security'))->toBeFalse();
 
     config(['app.env' => 'production']);
-    $this->get(route('home'))->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+    $productionResponse = $this->get(route('home'))->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+
+    expect($productionResponse->headers->get('Content-Security-Policy'))->not->toContain('5173');
 });

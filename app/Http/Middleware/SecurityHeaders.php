@@ -15,10 +15,12 @@ class SecurityHeaders
         /** @var Response $response */
         $response = $next($request);
         $scriptSources = ["'self'", "'unsafe-inline'"];
+        $styleSources = ["'self'", "'unsafe-inline'"];
         $connectSources = ["'self'"];
 
         if (config('app.env') === 'local') {
             $scriptSources = [...$scriptSources, 'http://localhost:5173', 'http://127.0.0.1:5173'];
+            $styleSources = [...$styleSources, 'http://localhost:5173', 'http://127.0.0.1:5173'];
             $connectSources = [...$connectSources, 'ws://localhost:5173', 'ws://127.0.0.1:5173'];
         }
 
@@ -30,7 +32,7 @@ class SecurityHeaders
             "form-action 'self'",
             "img-src 'self' data:",
             "font-src 'self' data:",
-            "style-src 'self' 'unsafe-inline'",
+            'style-src '.implode(' ', $styleSources),
             'script-src '.implode(' ', $scriptSources),
             'connect-src '.implode(' ', $connectSources),
         ]);
