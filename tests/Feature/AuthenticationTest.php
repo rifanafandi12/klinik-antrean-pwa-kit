@@ -197,3 +197,14 @@ it('adds security headers and sends HSTS only when the configured environment is
 
     expect($productionResponse->headers->get('Content-Security-Policy'))->not->toContain('5173');
 });
+
+it('[NFR-07] associates login labels with controls and preserves keyboard access to the skip link', function (): void {
+    $response = $this->get(route('login'))->assertOk();
+
+    $response->assertSee('href="#konten"', false)
+        ->assertSee('<label for="email"', false)
+        ->assertSee('<input id="email"', false)
+        ->assertSee('<label for="password"', false)
+        ->assertSee('<input id="password"', false)
+        ->assertDontSee('autofocus', false);
+});

@@ -31,6 +31,7 @@ Dokumen ini menjabarkan kontrol yang diterapkan. Ini bukan klaim kepatuhan hukum
 | Tiket publik | Token acak 40 karakter, hanya berlaku pada tanggal layanan WIB, pembatasan laju, `Cache-Control: no-store`; allowlist berisi kode, poli, status, dan jumlah antrean di depan; nama loket hanya saat status dipanggil atau dilayani |
 | Layar antrean | Endpoint JSON hanya berisi kode, poli, loket; pairing sekali pakai 10 menit; cookie HttpOnly, SameSite=Lax, Secure di produksi, hash cookie tersimpan di basis data; admin dapat mencabut seluruh pairing |
 | Pendaftaran online | Tidak mencari atau menautkan pasien lama. NIK yang sudah memiliki blind index tidak disimpan pada catatan baru, tanpa perbedaan pesan atau respons; catatan baru tetap dibuat dengan `verified_at=null` |
+| Impor CSV pasien | Hanya perintah Artisan; dry-run tanpa perubahan; keluaran hanya nomor baris dan alasan generik; data sensitif tetap melalui encrypted cast dan HMAC; audit `patient.imported` tanpa metadata pribadi; production memerlukan flag `--i-understand-production`; hapus berkas asli setelah hasil diverifikasi |
 | Penggabungan duplikat | Petugas registrar/admin memeriksa langsung, memindahkan kunjungan lewat Action berotorisasi, memperbarui active key, dan mencatat audit tanpa nilai pribadi |
 | Cache respons publik | Halaman tiket dan respons antrean memakai `no-store`; service worker tidak meng-cache HTML atau respons dinamis |
 | Log | Tanpa data pribadi, tanpa token, tanpa kata sandi; rotasi log |

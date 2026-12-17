@@ -48,6 +48,8 @@ Pada 2026-12-17, `composer audit` menemukan advisori baru pada Guzzle dan kompon
 
 Route inventory Pest memeriksa semua route Laravel. Public allow-list hanya mencakup login, pendaftaran online, pairing kiosk, tiket bertoken, transport Livewire dan aset statis Livewire, health check, serta berkas statis `/offline.html`. Kiosk memakai middleware pairing. Endpoint upload sementara Livewire memerlukan autentikasi dan throttle sesuai [dokumentasi Livewire](https://livewire.laravel.com/docs/4.x/uploads); preview memakai URL bertanda tangan dan kedaluwarsa. Cookie pairing memakai API Laravel yang mengenkripsi dan menandatangani cookie lewat middleware bawaan ([dokumentasi respons Laravel 13](https://laravel.com/php/docs/responses)). Disk `local` tidak disajikan melalui route publik (`serve=false`), karena aplikasi belum memiliki kebutuhan berkas publik.
 
+Perintah `patients:import-csv` membaca data bertahap tanpa paket CSV tambahan, menyimpan telepon/NIK melalui encrypted cast dan HMAC, mendeteksi duplikat, menyediakan dry-run, serta mencatat `patient.imported` tanpa nilai pribadi. Impor produksi memerlukan flag konfirmasi eksplisit. `app:benchmark-data` hanya berjalan pada `local`/`testing`, menggunakan identitas `Pasien Tolok Ukur`, dan tidak menghapus data lama. Kolom dan prosedur ada di `docs/03-DATABASE.md` serta `docs/07-TESTING.md`.
+
 ## 3. Modul
 
 | Modul | Tanggung jawab | Kebutuhan |

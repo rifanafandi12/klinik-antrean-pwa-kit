@@ -64,6 +64,10 @@ erDiagram
 
 Tidak ada kolom alamat dan tidak ada data medis.
 
+Indeks tambahan `patients_import_duplicate_index` pada `(full_name, birth_date)` mendukung pemeriksaan duplikat CSV tanpa memuat semua nama pasien ke memori. Deteksi nama membandingkan nama setelah trim dan penggabungan spasi dengan tanggal lahir; HMAC NIK menjadi kunci duplikat utama bila tersedia.
+
+Perintah `patients:import-csv` menerima CSV UTF-8 dengan header dan urutan tepat `full_name,birth_date,sex,phone,nik`. `full_name` wajib (maksimal 150 karakter); `birth_date` wajib dengan format `YYYY-MM-DD`, tanggal nyata, dan tidak boleh di masa depan; `sex` opsional (`female` atau `male`); `phone` opsional dan dinormalisasi; `nik` opsional, tetapi bila diisi harus 16 digit. Impor tidak menetapkan `consent_at` atau `verified_at`; keduanya tetap null sampai ada pencatatan yang benar. Gunakan `--dry-run` sebelum impor, verifikasi jumlah hasil, lalu hapus berkas CSV asli dari perangkat dan penyimpanan sementara. Contoh berkas fiktif ada di `tests/fixtures/patients-import-sample.csv`.
+
 Nomor pasien menggunakan awalan `P-` dan 18 karakter acak dari generator kriptografis Laravel, dengan batasan unik dan percobaan ulang terbatas bila bertabrakan. Nilai tersebut tidak diturunkan dari ID atau jumlah rekaman sehingga tidak mengungkap urutan pendaftaran.
 
 ### visits

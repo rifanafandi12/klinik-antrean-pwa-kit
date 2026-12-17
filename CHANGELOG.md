@@ -6,8 +6,12 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 
 ### Fixed
 - Mematok server development Vite ke `127.0.0.1:5173` agar script, stylesheet, dan HMR cocok dengan CSP lokal; port tetap mencegah Vite berpindah ke port yang tidak diizinkan.
+- Menghapus `autofocus` pada formulir login agar tautan lewati ke konten tetap menjadi titik awal navigasi keyboard.
 
 ### Added
+- Panduan UAT simulasi 60 menit untuk TC01–TC12, formulir temuan yang aman, dan pemetaan ke bukti test otomatis.
+- Perintah `patients:import-csv` dengan validasi, deteksi duplikat, dry-run, pemrosesan per potongan, audit tanpa nilai pribadi, dan contoh CSV fiktif; migrasi indeks nama/tanggal lahir.
+- Generator data benchmark lokal/testing dan pengukuran pencarian pasien, papan antrean, `/display`, serta laporan pada SQLite dan MySQL 8.4.3; hasil aktual dan pemeriksaan aksesibilitas dicatat di `docs/07-TESTING.md`.
 - PWA-lite dengan manifest dan ikon pemasangan, service worker cache aset terbatas, halaman prosedur offline, dan tombol layar penuh kiosk.
 - Pairing kiosk sekali pakai berumur 10 menit dengan cookie terproteksi, audit pencabutan, penghapusan cache saat logout, inventaris route publik, dan test CSP tanpa `unsafe-eval`.
 - Pembaruan transitive Guzzle dan Symfony untuk menutup advisori Composer yang terbit pada 2026-12-17; tidak ada dependensi langsung baru.

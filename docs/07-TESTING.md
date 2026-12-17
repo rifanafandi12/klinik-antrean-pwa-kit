@@ -157,3 +157,51 @@ Suite otomatis menguji allow-list cache dan tidak adanya operasi simpan respons 
 | 2026-12-17 | Lighthouse Performance, Accessibility, PWA | Lulus pengukuran | Angka nyata dicatat pada tabel Lighthouse di atas. Pengukuran memakai localhost HTTP dan route `/` berakhir di login. |
 | 2026-12-17 | Origin Vite dan CSP lokal | Lulus | Vite dipatok ke `127.0.0.1:5173`; `public/hot`, URL script/stylesheet HTML, dan respons HTTP 200 untuk client, CSS, serta JS diverifikasi setelah menjalankan Vite. Test header membuktikan CSP lokal mengizinkan IPv4 loopback untuk script, stylesheet, dan HMR, menolak literal IPv6, serta CSP produksi mengecualikan sumber development. Suite SQLite: 114 test, 872 assertion; dua test konkurensi MySQL dilewati. |
 | 2026-12-17 | Pemeriksaan TLS, backup restore, produksi | Tidak berlaku | Lingkungan lokal tidak memiliki endpoint HTTPS staging, layanan backup, atau secret store produksi. Ikuti langkah manual sebelum rilis. |
+
+### Peta test case UAT
+
+ID berikut dipakai oleh skenario di `docs/10-UAT-SKENARIO.md`. Test otomatis membuktikan aturan aplikasi; pemeriksaan manual tetap diperlukan untuk aspek perangkat, pemulihan, dan waktu kerja.
+
+| ID | Alur dan kebutuhan | Bukti otomatis / pelaksanaan |
+|---|---|---|
+| TC01 | Login, navigasi sesuai peran (FR-01) | `AuthenticationTest`, `HomePageTest` |
+| TC02 | Penolakan akses administrasi tanpa peran admin (FR-02, FR-09) | `AuthorizationMatrixTest`, `MasterDataTest`, `UserManagementTest`, `AuditLogTest` |
+| TC03 | Cari, daftarkan, buka detail pasien dan catat audit (FR-03, FR-04, FR-09) | `PatientsTest`, `VisitsTest` |
+| TC04 | Pendaftaran serentak tanpa nomor ganda (BR-01, BR-02) | `ConcurrentQueueTicketAllocationTest`, `ConcurrentVisitRegistrationTest`; konkurensi proses nyata diuji pada MySQL |
+| TC05 | Papan antrean, panggilan, dan layar publik tanpa identitas pasien (FR-05, FR-06, FR-07) | `QueueTicketTest`, `PublicEndpointsTest`, `DisplayPairingTest` |
+| TC06 | Pembukaan detail pasien dan peninjauan audit (FR-03, FR-09) | `PatientsTest`, `AuditLogTest` |
+| TC07 | Pendaftaran online dan tiket bertoken (FR-10, FR-11) | `OnlineRegistrationTest`, `PublicEndpointsTest` |
+| TC08 | Laporan agregat dan ekspor (FR-08) | `DailyReportsTest` |
+| TC09 | Backup dan pemulihan di basis data UAT terpisah (NFR-02) | Pemeriksaan manual saat staging tersedia; belum ada layanan backup yang bisa diuji pada lingkungan lokal |
+| TC10 | Membandingkan alur simulasi kertas dan aplikasi (G-1, G-4) | Uji penerimaan manual dengan stopwatch pada simulasi; tidak dilakukan saat jam layanan nyata |
+| TC11 | Penolakan transisi status atau tindakan peran yang tidak sah (BR-03, NFR-01) | `QueueTicketTest`, `AuthorizationMatrixTest` |
+| TC12 | Prosedur manual saat offline (NFR-06) | `PwaAssetsTest` memeriksa aset dan strategi service worker; verifikasi jaringan mati tetap manual di perangkat UAT |
+
+### Bukti kinerja NFR-03 dan aksesibilitas dasar (2026-12-17)
+
+Pengukuran memakai Windows 11 Pro (10.0.26300), Intel Core i7-13620H generasi ke-13, RAM 15,7 GB, PHP CLI 8.5.12, Laravel 13.46.0, dan data sintetis fiktif 5.000 pasien serta 15.000 tiket selama 30 hari. Profil MySQL memakai MySQL 8.4.3 pada instance sementara terisolasi; profil SQLite memakai basis data in-memory. Test `tests/Performance/Nfr03ResponseTimeTest.php` melakukan satu pemanasan dan sepuluh sampel per alur. Angka adalah waktu pemrosesan request Laravel/Livewire di proses test, bukan pengukuran browser, jaringan, TLS, atau perangkat kiosk.
+
+Reproduksi data: `php artisan app:benchmark-data --patients=5000 --tickets-per-day=500 --days=30` pada `APP_ENV=local` atau `testing`, setelah seeder master data. Jalankan pengukuran dengan `php vendor/bin/pest tests/Performance/Nfr03ResponseTimeTest.php --compact`; untuk MySQL gunakan `php vendor/bin/pest --configuration=phpunit.mysql.xml tests/Performance/Nfr03ResponseTimeTest.php --compact`. Data benchmark tidak dihapus otomatis.
+
+| Alur | SQLite median / p90 (ms) | MySQL 8.4.3 median / p90 (ms) |
+|---|---:|---:|
+| Pencarian pasien | 11,685 / 12,473 | 37,050 / 38,930 |
+| Papan antrean | 4,898 / 5,402 | 23,022 / 30,979 |
+| Halaman `/display` | 1,610 / 1,836 | 5,856 / 8,547 |
+| Halaman laporan harian | 6,001 / 6,675 | 26,896 / 30,267 |
+| Agregasi laporan 30 hari | 16,976 / 17,756 | 225,438 / 234,670 |
+
+Semua request aplikasi pada pengukuran lokal berada di bawah target 3 detik, tetapi NFR-03 belum dapat dinyatakan terverifikasi pada koneksi standar karena pengukuran ini tidak melalui browser atau jaringan. Ulangi pengukuran halaman utama dan `/display` di staging HTTPS pada perangkat serta koneksi yang mewakili pemakaian.
+
+`EXPLAIN` laporan MySQL memilih `queue_ticket_number_unique` untuk pencarian tiket melalui poli dan rentang tanggal (`type=ref`); tabel poli hanya dua baris dan dibaca penuh. Indeks komposit pasien `(full_name, birth_date)` ditambahkan untuk pemeriksaan duplikat impor. Tidak ada indeks tambahan untuk laporan karena query memakai indeks yang tersedia dan p90 agregasi 30 hari tercatat 234,670 ms pada set ini.
+
+Pemeriksaan statis Blade menemukan label formulir terhubung ke kontrol melalui `for`/`id`, urutan fokus mengikuti urutan dokumen, fokus keyboard terlihat, dan kontrol utama memakai tinggi minimum 44 px. Honeypot pendaftaran online dikeluarkan dari urutan tab. Halaman login sebelumnya memakai `autofocus` yang melewati tautan lewati ke konten; atribut itu dihapus dan test regresi ditambahkan. Pada layar antrean, teks putih di latar `#0f172a` memiliki rasio kontras terhitung 17,85:1; putih pada kartu `#1e293b` 14,63:1; dan tombol putih pada `#0f766e` 5,47:1. Ukuran kode antrean 40–80 px dan teks pendukung 20–32 px. Ini tinjauan kode dan kalkulasi warna, bukan audit aksesibilitas peramban atau uji pengguna.
+
+| Tanggal | Jenis | Hasil | Catatan |
+|---|---|---|---|
+| 2026-12-17 | Suite Pest SQLite | Lulus | `php artisan test --compact`: 122 test, 936 assertion; dua test konkurensi khusus MySQL dilewati. |
+| 2026-12-17 | Suite Pest MySQL 8.4.3 | Lulus | `php vendor/bin/pest --configuration=phpunit.mysql.xml --compact`: 124 test, 943 assertion. |
+| 2026-12-17 | Test kinerja SQLite | Lulus | Lima pengukuran, masing-masing 10 sampel, pada 5.000 pasien dan 15.000 tiket sintetis. |
+| 2026-12-17 | Test kinerja MySQL 8.4.3 | Lulus | Lima pengukuran, masing-masing 10 sampel; `EXPLAIN` memilih indeks `queue_ticket_number_unique` pada tabel tiket. |
+| 2026-12-17 | Rollback migrasi impor MySQL 8.4.3 | Lulus | Migrasi ke-14 ditambahkan, `migrate:rollback --step=1` berhasil membatalkannya, lalu migrasi dan seeder berhasil dijalankan kembali. |
+| 2026-12-17 | Tinjauan aksesibilitas kode | Lulus dengan batasan | Label, urutan fokus, ukuran kontrol, fokus keyboard, dan kontras warna ditinjau statis; tidak ada browser/screen reader audit atau sesi pengguna pada tugas ini. |

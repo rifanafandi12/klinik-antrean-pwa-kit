@@ -1,0 +1,7 @@
+full_name,birth_date,sex,phone,nik
+Pasien Contoh Impor A,1990-02-03,female,080000000001,0000000000000001
+Pasien Contoh Impor B,1985-12-21,male,,0000000000000002
+Pasien Contoh Impor B,1985-12-21,male,,0000000000000003
+Pasien Contoh Impor C,1987-01-09,,,0000000000000002
+Pasien Contoh Baris Gagal,31-02-2001,,,0000000000000005
+Pasien Contoh NIK Gagal,1999-05-06,,,123

@@ -5,7 +5,7 @@
     <form wire:submit="login" class="mt-6 space-y-5">
         <div>
             <label for="email" class="mb-1 block font-medium text-slate-900">Alamat surel</label>
-            <input id="email" type="email" wire:model="email" autocomplete="username" required autofocus aria-invalid="@error('email') true @else false @enderror" class="min-h-11 w-full rounded-md border border-slate-500 px-3 text-slate-950 focus:outline-none focus:ring-2 focus:ring-teal-700">
+            <input id="email" type="email" wire:model="email" autocomplete="username" required aria-invalid="@error('email') true @else false @enderror" class="min-h-11 w-full rounded-md border border-slate-500 px-3 text-slate-950 focus:outline-none focus:ring-2 focus:ring-teal-700">
             @error('email')<p role="alert" class="mt-1 text-sm font-medium text-red-800">{{ $message }}</p>@enderror
         </div>
         <div>
