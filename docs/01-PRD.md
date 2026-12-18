@@ -130,3 +130,9 @@ Daftar ini menjadi kebijakan awal berdasarkan aktor pada bagian 3. Hanya admin d
 - Jam layanan, jumlah poli, dokter, dan pengguna dikonfirmasi pada observasi awal.
 - Baseline waktu tunggu diukur sebelum peluncuran.
 - Acuan regulasi (UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi dan Permenkes No. 24 Tahun 2022 tentang Rekam Medis) perlu dikonfirmasi bersama klinik dan dosen sebelum klaim kepatuhan apa pun.
+
+## 10. Catatan perubahan (Change Request)
+
+| ID | Tanggal | Alasan | Cakupan | Dampak jadwal | Dampak biaya | Status |
+|---|---|---|---|---|---|---|
+| CR-01 | 2026-12-18 | Menyiapkan fondasi visual portofolio yang konsisten dan mudah dipakai sebelum restyle halaman operasional pada tahap UI-2. | Token tema, komponen Blade, layout responsif, portal publik minim data, dashboard agregat peran, ikon lokal, dan dokumentasi. Tidak mengubah aturan bisnis atau data pasien. Pengecualian akses tunggal: `/` menjadi portal publik berisi tautan daftar online, akses tiket dengan token yang sudah dimiliki pasien, masuk petugas, dan nama klinik bila tersedia; dashboard dipindahkan ke `/dashboard` dengan autentikasi dan Policy yang sama. | Menambah tahap UI-1 setelah Prompt 7a dan satu tahap UI-2 terpisah sebelum rilis; tanggal rilis akhir belum ditetapkan. Pengerjaan tidak dilakukan pada jam layanan. | Tidak ada biaya paket, layanan, atau aset pihak ketiga; hanya waktu pengembangan. | Disetujui pemilik produk melalui instruksi 2026-12-18 |

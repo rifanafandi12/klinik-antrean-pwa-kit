@@ -205,3 +205,21 @@ Pemeriksaan statis Blade menemukan label formulir terhubung ke kontrol melalui `
 | 2026-12-17 | Test kinerja MySQL 8.4.3 | Lulus | Lima pengukuran, masing-masing 10 sampel; `EXPLAIN` memilih indeks `queue_ticket_number_unique` pada tabel tiket. |
 | 2026-12-17 | Rollback migrasi impor MySQL 8.4.3 | Lulus | Migrasi ke-14 ditambahkan, `migrate:rollback --step=1` berhasil membatalkannya, lalu migrasi dan seeder berhasil dijalankan kembali. |
 | 2026-12-17 | Tinjauan aksesibilitas kode | Lulus dengan batasan | Label, urutan fokus, ukuran kontrol, fokus keyboard, dan kontras warna ditinjau statis; tidak ada browser/screen reader audit atau sesi pengguna pada tugas ini. |
+| 2026-12-18 | Suite UI-1 SQLite | Lulus | `php artisan test --compact`: 128 test lulus, 2 test konkurensi MySQL dilewati, 1.038 assertion; test ubin memastikan setiap tujuan dashboard dan menu seluler merespons untuk peran yang melihatnya. |
+| 2026-12-18 | Pint, Larastan, build dan audit UI-1 | Lulus dengan batasan audit Composer | `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --no-progress`, `npm run build`, `composer audit`, dan `npm audit --audit-level=high`. Audit npm bersih; audit Composer memakai cache paket lokal dan melaporkan nol advisori, sementara Packagist timeout saat mengambil indeks terbaru. |
+| 2026-12-18 | Profil MySQL UI-1 | Tidak dijalankan | Port terisolasi 45432 pada `.env.testing` tidak menerima koneksi; tidak ada migrasi baru pada UI-1. Data uji tetap memakai profil SQLite. |
+
+### Hasil UI-1: Lighthouse dan tangkapan layar (2026-12-18)
+
+Lighthouse dijalankan sebelum dan sesudah perubahan pada Chrome desktop, viewport 1350 x 940, terhadap server lokal dengan basis data SQLite terisolasi. Versi Lighthouse 13.8.0 tidak menyediakan kategori PWA; kelayakan aset manifest tetap diperiksa oleh `PwaAssetsTest`. Sebelum perubahan, route `/` adalah dashboard lama; setelah keputusan CR-01 `/` menjadi portal publik dan dashboard berada di `/dashboard`, sehingga nilai dashboard sebelum/sesudah membandingkan alur dashboard dengan URL berbeda. Nilai berikut adalah skor nyata dan tidak dijadikan target perangkat klinik.
+
+| Halaman | URL sebelum/sesudah | Performance sebelum/sesudah | Accessibility sebelum/sesudah | Lighthouse |
+|---|---|---:|---:|---:|
+| Login | `/login` / `/login` | 79 menjadi 100 | 87 menjadi 100 | 13.8.0 |
+| Dashboard | `/` / `/dashboard` | 98 menjadi 100 | 94 menjadi 100 | 13.8.0 |
+
+Lingkungan ukur: Windows 11 Pro 10.0.26300, Intel Core i7-13620H, RAM 16 GB (15,7 GiB), PHP CLI 8.5.12, Laravel 13.46.0, Google Chrome 159.0.8154.107. Pengukuran memakai `127.0.0.1` melalui HTTP, aset Vite lokal, dan data dashboard fiktif; tidak mengukur TLS, jaringan klinik, atau perangkat seluler nyata. Chrome/Lighthouse memakai preset desktop. Hasil run final setelah penambahan ubin akses cepat: login `/login` 100/100 dan dashboard `/dashboard` 100/100. Run sesudah pertama sebelum ubin mendapat 99/100 pada kedua halaman; nilai dicatat apa adanya dan tidak dirata-ratakan.
+
+Tangkapan layar portal dan dashboard diambil dengan Chromium DevTools Protocol pada viewport tepat 375 x 900, 768 x 900, dan 1280 x 900 untuk tema terang dan gelap; dua belas berkas ada di `docs/screenshots/ui-1/`. Pada viewport 375 px `document.documentElement.scrollWidth` sama dengan lebar viewport di portal dan dashboard (375 px). Sebuah percobaan awal menggunakan opsi screenshot Chrome menghasilkan viewport CSS 500 px walaupun gambar dipotong menjadi 375 px; gambar itu diganti dengan tangkapan DevTools yang mengatur viewport emulasi secara eksplisit.
+
+Audit installability pada browser/perangkat nyata, pengujian screen reader, dan pengukuran di jaringan seluler masih perlu dilakukan sebelum rilis. Lighthouse localhost bukan bukti kinerja produksi.

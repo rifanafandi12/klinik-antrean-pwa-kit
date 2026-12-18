@@ -21,9 +21,22 @@ use App\Livewire\PublicRegistration;
 use App\Livewire\Queue\QueueBoard;
 use App\Livewire\Reports\DailyReports;
 use App\Livewire\Visits\RegisterVisitPage;
+use App\Models\Setting;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::livewire('/', Home::class)->middleware(['auth', 'active'])->name('home');
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('home');
+    }
+
+    $clinicName = Setting::query()->where('key', 'clinic_name')->where('is_active', true)->value('value');
+
+    return response()->view('public.home', [
+        'clinicName' => is_string($clinicName) && trim($clinicName) !== '' ? trim($clinicName) : null,
+    ]);
+})->name('public.home');
+Route::livewire('/dashboard', Home::class)->middleware(['auth', 'active'])->name('home');
 Route::livewire('/daftar', PublicRegistration::class)->name('public.registration');
 Route::get('/display/pair/{token}', DisplayPairingController::class)
     ->where('token', '[A-Za-z0-9]{64}')

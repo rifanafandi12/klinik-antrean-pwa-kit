@@ -1,18 +1,18 @@
-<section class="mx-auto max-w-md rounded-xl border border-slate-300 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="judul-login">
-    <h1 id="judul-login" class="text-2xl font-bold text-slate-950">Masuk ke sistem</h1>
-    <p class="mt-2 text-slate-700">Gunakan akun yang diberikan oleh administrator klinik.</p>
-
-    <form wire:submit="login" class="mt-6 space-y-5">
-        <div>
-            <label for="email" class="mb-1 block font-medium text-slate-900">Alamat surel</label>
-            <input id="email" type="email" wire:model="email" autocomplete="username" required aria-invalid="@error('email') true @else false @enderror" class="min-h-11 w-full rounded-md border border-slate-500 px-3 text-slate-950 focus:outline-none focus:ring-2 focus:ring-teal-700">
-            @error('email')<p role="alert" class="mt-1 text-sm font-medium text-red-800">{{ $message }}</p>@enderror
-        </div>
-        <div>
-            <label for="password" class="mb-1 block font-medium text-slate-900">Kata sandi</label>
-            <input id="password" type="password" wire:model="password" autocomplete="current-password" required aria-invalid="@error('password') true @else false @enderror" class="min-h-11 w-full rounded-md border border-slate-500 px-3 text-slate-950 focus:outline-none focus:ring-2 focus:ring-teal-700">
-            @error('password')<p role="alert" class="mt-1 text-sm font-medium text-red-800">{{ $message }}</p>@enderror
-        </div>
-        <button type="submit" class="min-h-11 w-full rounded-md bg-teal-800 px-5 font-semibold text-white hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2">Masuk</button>
+<section class="ui-card p-6 sm:p-8" aria-labelledby="judul-login">
+    <div class="mb-7">
+        <span class="ui-icon-tint mb-5 flex size-12 items-center justify-center rounded-xl"><x-icon name="shield" class="size-6" /></span>
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary">Area petugas</p>
+        <h1 id="judul-login" class="mt-2 text-2xl font-bold tracking-tight text-foreground">Masuk ke ruang kerja</h1>
+        <p class="mt-2 text-sm leading-6 text-muted-foreground">Gunakan akun yang diberikan oleh administrator klinik.</p>
+    </div>
+    <form wire:submit="login" class="space-y-5">
+        <x-ui.input id="email" label="Alamat surel" name="email" type="email" wire:model="email" autocomplete="username" required />
+        <x-ui.input id="password" label="Kata sandi" name="password" type="password" wire:model="password" autocomplete="current-password" required />
+        <x-ui.button type="submit" size="lg" class="w-full" wire:loading.attr="disabled" wire:target="login">
+            <span wire:loading.remove wire:target="login">Masuk</span>
+            <span wire:loading wire:target="login">Memeriksa akun...</span>
+            <x-icon name="arrow-right" class="size-4" />
+        </x-ui.button>
     </form>
+    <p class="mt-6 border-t border-border pt-5 text-xs leading-5 text-muted-foreground">Halaman ini hanya untuk petugas yang memiliki akun aktif.</p>
 </section>

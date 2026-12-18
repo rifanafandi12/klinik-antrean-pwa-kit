@@ -19,11 +19,12 @@ use Livewire\Livewire;
 uses(RefreshDatabase::class);
 
 it('redirects guests from every private area to the Indonesian login page', function (): void {
-    foreach (['/', '/admin/poli', '/admin/pengguna', '/admin/audit', '/akun/kata-sandi'] as $path) {
+    foreach (['/dashboard', '/admin/poli', '/admin/pengguna', '/admin/audit', '/akun/kata-sandi'] as $path) {
         $this->get($path)->assertRedirect(route('login'));
     }
 
-    $this->get(route('login'))->assertOk()->assertSee('Masuk ke sistem');
+    $this->get('/')->assertOk()->assertSee('Daftar Online');
+    $this->get(route('login'))->assertOk()->assertSee('Masuk ke ruang kerja');
 });
 
 it('authenticates active users, regenerates their session and records a safe audit event', function (): void {
@@ -48,6 +49,19 @@ it('authenticates active users, regenerates their session and records a safe aud
     expect($entry->user_id)->toBe($user->id)
         ->and($entry->metadata)->toBeNull()
         ->and($entry->toJson())->not->toContain('clinic-password-example-123', $user->email);
+});
+
+it('redirects a successful login to the protected staff dashboard', function (): void {
+    $this->mock(AuthenticateUser::class)
+        ->shouldReceive('__invoke')
+        ->once()
+        ->andReturn(AuthenticationResult::Authenticated);
+
+    Livewire::test(Login::class)
+        ->set('email', 'dashboard-redirect@example.test')
+        ->set('password', 'clinicpasswordexamplelong')
+        ->call('login')
+        ->assertRedirect(route('home'));
 });
 
 it('uses the same failure message for unknown email, incorrect password and inactive accounts', function (): void {

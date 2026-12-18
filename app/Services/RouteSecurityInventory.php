@@ -13,6 +13,7 @@ class RouteSecurityInventory
 {
     /** @var list<string> Public routes using explicit app or framework capabilities. */
     private const PUBLIC_ROUTE_NAMES = [
+        'public.home',
         'login',
         'public.registration',
         'public.display',

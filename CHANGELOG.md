@@ -4,11 +4,13 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 
 ## [Unreleased]
 
-### Fixed
-- Mematok server development Vite ke `127.0.0.1:5173` agar script, stylesheet, dan HMR cocok dengan CSP lokal; port tetap mencegah Vite berpindah ke port yang tidak diizinkan.
-- Menghapus `autofocus` pada formulir login agar tautan lewati ke konten tetap menjadi titik awal navigasi keyboard.
-
 ### Added
+- Menambahkan fondasi desain responsif dengan tema terang, gelap, sistem, komponen Blade anonim, ikon lokal berlisensi ISC, dan preferensi tema tersimpan.
+- Memisahkan portal publik minim data pada `/` dari dashboard petugas `/dashboard`; login berhasil dan sesi aktif di portal berakhir di dashboard yang tetap dilindungi middleware dan Gate/Policy.
+- Menambahkan navigasi samping yang dapat diciutkan, navigasi bawah dan ubin dashboard sesuai izin, penanda `aria-current`, pencarian menu `Ctrl+K`, ringkasan agregat berperan, serta grafik tujuh hari untuk admin dan manajer.
+- Menyegarkan login, dialog cek tiket berbasis token, palet manifest/ikon PWA, dan tampilan manual offline; cache service worker dinaikkan ke `klinik-pwa-v2`.
+- Menambahkan test allow-list portal, inventaris route publik, pengalihan root/login, navigasi seluler, dan sentinel privasi dashboard.
+
 - Panduan UAT simulasi 60 menit untuk TC01–TC12, formulir temuan yang aman, dan pemetaan ke bukti test otomatis.
 - Perintah `patients:import-csv` dengan validasi, deteksi duplikat, dry-run, pemrosesan per potongan, audit tanpa nilai pribadi, dan contoh CSV fiktif; migrasi indeks nama/tanggal lahir.
 - Generator data benchmark lokal/testing dan pengukuran pencarian pasien, papan antrean, `/display`, serta laporan pada SQLite dan MySQL 8.4.3; hasil aktual dan pemeriksaan aksesibilitas dicatat di `docs/07-TESTING.md`.
@@ -34,3 +36,7 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 
 ### Changed
 - Mengganti Vite Plus dengan Vite standar dan mencatat alasan paket langsung di dokumen arsitektur.
+
+### Fixed
+- Mematok server development Vite ke `127.0.0.1:5173` agar script, stylesheet, dan HMR cocok dengan CSP lokal; port tetap mencegah Vite berpindah ke port yang tidak diizinkan.
+- Menghapus `autofocus` pada formulir login agar tautan lewati ke konten tetap menjadi titik awal navigasi keyboard.

@@ -36,7 +36,7 @@ it('[NFR-05/NFR-06] caches only offline content and icons, uses network-first na
         ->toContain("'/icons/icon-192.png'")
         ->toContain("'/icons/icon-512.png'")
         ->toContain("'/icons/icon-512-maskable.png'")
-        ->toContain('`${CACHE_PREFIX}v1`')
+        ->toContain('`${CACHE_PREFIX}v2`')
         ->toContain('cache.addAll(STATIC_ASSETS)')
         ->toContain("request.mode === 'navigate'")
         ->toContain('fetch(request).catch')

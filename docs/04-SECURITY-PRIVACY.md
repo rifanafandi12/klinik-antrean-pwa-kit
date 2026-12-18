@@ -52,6 +52,8 @@ Cookie pairing bernilai acak, dienkripsi dan ditandatangani oleh middleware cook
 
 Public allow-list route diuji melalui `RouteSecurityInventoryTest`: login, pendaftaran online, pairing satu kali, layar yang membutuhkan cookie pairing, tiket bertoken, endpoint transport Livewire, aset frontend Livewire, dan health check. Berkas `/offline.html` adalah aset statis dan diuji terpisah. Route baru tanpa autentikasi harus dimasukkan ke allow-list dengan alasan keamanan atau build gagal. Route penyajian berkas disk lokal Laravel dinonaktifkan karena belum digunakan.
 
+Pengecualian akses CR-01: `GET /` adalah portal publik statis yang hanya berisi tautan ke pendaftaran, akses tiket yang sudah memiliki token, masuk petugas, dan nama klinik bila disetel. Portal tidak menampilkan statistik, daftar, identitas atau nomor pasien, audit, dan tidak menjalankan operasi. Sesi aktif diarahkan server-side ke `/dashboard`. Dashboard dan semua halaman operasional tetap berada di balik middleware `auth`/`active` dan otorisasi Gate/Policy yang sudah berlaku. Inventaris route memasukkan `public.home` secara eksplisit dan test memeriksa allow-list isi portal.
+
 Kunci blind index wajib disetel melalui `PATIENT_HASH_KEY` pada secret store server dan berbeda dari `APP_KEY`. Nilai ini tidak disediakan dalam repositori; rotasi kunci membutuhkan penghitungan ulang hash telepon/NIK dari data yang didekripsi dan HMAC `active_key` kunjungan aktif dalam proses pemeliharaan terkendali.
 
 ## 5. Retensi dan hak subjek data

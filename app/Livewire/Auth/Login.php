@@ -45,7 +45,7 @@ class Login extends Component
             return null;
         }
 
-        return $this->redirectIntended(route('home'));
+        return $this->redirect(route('home'));
     }
 
     public function render(): mixed

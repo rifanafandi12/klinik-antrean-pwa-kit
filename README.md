@@ -4,7 +4,7 @@ Aplikasi web progresif untuk membantu pendaftaran dan pengelolaan antrean di kli
 
 ## Status
 
-Prompt 0 sampai Prompt 2 selesai: kerangka Laravel 13, autentikasi, otorisasi peran, manajemen pengguna, audit log, dan CRUD master data. Pendaftaran pasien, penerbitan antrean, laporan, dan PWA masih dalam pengembangan.
+Prompt 0 sampai Prompt 7a serta UI-1 selesai pada cabang pengembangan: autentikasi dan peran, master data, pasien/kunjungan, antrean, halaman publik dan laporan agregat, PWA-lite, alat UAT/impor/benchmark, dan fondasi antarmuka. Tinjau skenario penerimaan di `docs/10-UAT-SKENARIO.md`; hasil UAT pemilik dan UI-2 belum selesai.
 
 ## Teknologi
 
@@ -12,6 +12,10 @@ Prompt 0 sampai Prompt 2 selesai: kerangka Laravel 13, autentikasi, otorisasi pe
 - MySQL 8
 - Blade, Livewire 4, Tailwind CSS 4, dan Vite
 - Pest, Laravel Pint, dan Larastan
+
+## Tampilan
+
+Portal publik berada di `/` dan hanya menampilkan tautan layanan. Ruang kerja petugas berada di `/dashboard`; menu dan ubin akses cepat mengikuti izin setiap peran. Antarmuka mendukung tema terang, gelap, dan sistem serta navigasi responsif. Keputusan desain dan tangkapan layar pada lebar 375, 768, dan 1280 piksel tersedia di `docs/11-UI-DESIGN.md`.
 
 ## Menjalankan secara lokal
 
@@ -58,6 +62,8 @@ Profil default memakai SQLite in-memory. Untuk menguji dengan MySQL, siapkan aku
 - `docs/07-TESTING.md`: strategi pengujian
 - `docs/08-GIT-WORKFLOW.md`: cabang, commit, dan CI
 - `docs/09-AI-USAGE-LOG.md`: catatan penggunaan AI
+- `docs/10-UAT-SKENARIO.md`: skenario uji penerimaan pengguna
+- `docs/11-UI-DESIGN.md`: token, navigasi, komponen, dan keputusan desain antarmuka
 
 ## Batasan
 
