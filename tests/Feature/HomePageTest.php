@@ -211,7 +211,7 @@ it('marks the active staff destination with aria-current in desktop and mobile n
 it('renders aggregate dashboard data without patient fields or values', function (): void {
     $user = User::factory()->create(['role' => Role::Admin]);
     $patient = Patient::factory()->create([
-        'patient_number' => 'NOMOR-PASIEN-DASHBOARD-SENTINEL',
+        'patient_number' => 'PN-DASH-SENTINEL',
         'full_name' => 'NAMA-DASHBOARD-SENTINEL',
         'birth_date' => '1988-04-05',
         'phone' => '+628111222333',
@@ -241,7 +241,7 @@ it('renders aggregate dashboard data without patient fields or values', function
 
     $content = $this->actingAs($user)->get('/dashboard')->assertOk()->getContent();
     expect($content)->toContain('Poli Agregat Contoh', 'Kunjungan hari ini')
-        ->and($content)->not->toContain('NOMOR-PASIEN-DASHBOARD-SENTINEL', 'NAMA-DASHBOARD-SENTINEL', '9876543210123456', '+628111222333', '1988-04-05');
+        ->and($content)->not->toContain('PN-DASH-SENTINEL', 'NAMA-DASHBOARD-SENTINEL', '9876543210123456', '+628111222333', '1988-04-05');
 });
 
 it('calculates the dashboard no-show rate and wait average from eligible tickets only', function (): void {

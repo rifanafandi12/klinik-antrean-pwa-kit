@@ -206,8 +206,9 @@ Pemeriksaan statis Blade menemukan label formulir terhubung ke kontrol melalui `
 | 2026-12-17 | Rollback migrasi impor MySQL 8.4.3 | Lulus | Migrasi ke-14 ditambahkan, `migrate:rollback --step=1` berhasil membatalkannya, lalu migrasi dan seeder berhasil dijalankan kembali. |
 | 2026-12-17 | Tinjauan aksesibilitas kode | Lulus dengan batasan | Label, urutan fokus, ukuran kontrol, fokus keyboard, dan kontras warna ditinjau statis; tidak ada browser/screen reader audit atau sesi pengguna pada tugas ini. |
 | 2026-12-18 | Suite UI-1 SQLite | Lulus | `php artisan test --compact`: 128 test lulus, 2 test konkurensi MySQL dilewati, 1.038 assertion; test ubin memastikan setiap tujuan dashboard dan menu seluler merespons untuk peran yang melihatnya. |
+| 2026-12-18 | Suite UI-1 MySQL 8.4.3 | Lulus | `php vendor/bin/pest --configuration=phpunit.mysql.xml --compact`: 130 test, 1.045 assertion pada instance MySQL sementara dengan datadir dan port 45432 terisolasi. |
 | 2026-12-18 | Pint, Larastan, build dan audit UI-1 | Lulus dengan batasan audit Composer | `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --no-progress`, `npm run build`, `composer audit`, dan `npm audit --audit-level=high`. Audit npm bersih; audit Composer memakai cache paket lokal dan melaporkan nol advisori, sementara Packagist timeout saat mengambil indeks terbaru. |
-| 2026-12-18 | Profil MySQL UI-1 | Tidak dijalankan | Port terisolasi 45432 pada `.env.testing` tidak menerima koneksi; tidak ada migrasi baru pada UI-1. Data uji tetap memakai profil SQLite. |
+| 2026-12-18 | Migrasi UI-1 | Tidak berlaku | UI-1 tidak menambah atau mengubah skema basis data. |
 
 ### Hasil UI-1: Lighthouse dan tangkapan layar (2026-12-18)
 
