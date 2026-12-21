@@ -4,6 +4,10 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 
 ## [Unreleased]
 
+### Changed
+
+- Seeder akun demo lokal/testing dapat memakai `DEMO_USER_PASSWORD` dari `.env` untuk mengatur kata sandi seluruh peran; nilai bawaan tetap acak.
+
 ### Added
 - Menambahkan fondasi desain responsif dengan tema terang, gelap, sistem, komponen Blade anonim, ikon lokal berlisensi ISC, dan preferensi tema tersimpan.
 - Memisahkan portal publik minim data pada `/` dari dashboard petugas `/dashboard`; login berhasil dan sesi aktif di portal berakhir di dashboard yang tetap dilindungi middleware dan Gate/Policy.
