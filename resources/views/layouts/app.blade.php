@@ -119,7 +119,7 @@
                         <form method="post" action="{{ route('logout') }}" class="border-t border-border pt-2">@csrf<button type="submit" class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold text-destructive hover:bg-muted"><x-icon name="logout" />Keluar</button></form>
                     </nav>
                 </x-ui.dialog>
-                <x-ui.dialog id="command-dialog" title="Cari halaman" description="Pencarian hanya menampilkan menu yang dapat Anda buka.">
+                <x-ui.dialog id="command-dialog" class="ui-command-dialog" title="Cari halaman" description="Pencarian hanya menampilkan menu yang dapat Anda buka.">
                     <label for="command-search" class="sr-only">Cari menu</label>
                     <div class="relative"><x-icon name="search" class="pointer-events-none absolute left-3 top-3 size-5 text-muted-foreground" /><input id="command-search" data-command-focus type="search" autocomplete="off" placeholder="Ketik nama menu..." class="min-h-11 w-full rounded-xl border border-border bg-background py-2 pl-10 pr-3 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"></div>
                     <nav class="mt-3 grid max-h-80 gap-1 overflow-y-auto" aria-label="Hasil pencarian menu">

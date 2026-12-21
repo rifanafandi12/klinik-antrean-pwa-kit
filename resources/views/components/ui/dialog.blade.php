@@ -1,9 +1,9 @@
 @props(['id', 'title', 'description' => null, 'sheet' => false])
 
-<dialog id="{{ $id }}" @class([
+<dialog id="{{ $id }}" {{ $attributes->class([
     'ui-dialog w-full max-w-lg rounded-2xl p-0',
     'ui-mobile-sheet md:hidden' => $sheet,
-]) aria-labelledby="{{ $id }}-title" @if ($description) aria-describedby="{{ $id }}-description" @endif {{ $attributes }}>
+]) }} aria-labelledby="{{ $id }}-title" @if ($description) aria-describedby="{{ $id }}-description" @endif>
     <div class="p-5 sm:p-6">
         <div class="mb-5 flex items-start justify-between gap-4">
             <div>

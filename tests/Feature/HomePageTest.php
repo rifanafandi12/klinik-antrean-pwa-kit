@@ -57,6 +57,17 @@ it('shows a public portal with an explicit data-free tile allow-list', function 
     expect($paths)->toBe(['#konten', '/daftar', '/login']);
 });
 
+it('renders dialog styling hooks for centered desktop dialogs and the mobile sheet', function (): void {
+    $this->get('/')->assertOk()->assertSee('ticket-lookup-dialog', false)->assertSee('ui-dialog', false);
+
+    $user = User::factory()->create(['role' => Role::Admin]);
+    $dashboard = $this->actingAs($user)->get('/dashboard')->assertOk();
+    $styles = file_get_contents(resource_path('css/app.css')) ?: '';
+
+    expect($dashboard->getContent())->toContain('ui-dialog', 'ui-command-dialog', 'ui-mobile-sheet')
+        ->and($styles)->toContain('.ui-dialog {', 'position: fixed;', 'inset: 0;', 'margin: auto;');
+});
+
 it('redirects authenticated users from the public root to the protected dashboard', function (): void {
     $user = User::factory()->create();
 

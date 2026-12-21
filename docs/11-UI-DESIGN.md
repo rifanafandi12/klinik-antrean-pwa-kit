@@ -38,7 +38,7 @@ Komponen anonim di `resources/views/components`:
 - `x-icon`: SVG lokal dekoratif dengan pustaka nama ikon terbatas dan tanpa request jaringan.
 - `x-ui.button`, `x-ui.card`, `x-ui.stat-card`, `x-ui.badge`, `x-ui.page-header`, `x-ui.empty-state`.
 - `x-ui.input` dan `x-ui.select` menghubungkan label, kontrol, petunjuk, serta pesan validasi dengan ID yang stabil.
-- `x-ui.dialog` memakai elemen HTML `<dialog>` untuk pengelolaan fokus bawaan peramban; `x-ui.dropdown` memakai `<details>`.
+- `x-ui.dialog` memakai elemen HTML `<dialog>` untuk pengelolaan fokus bawaan peramban. Dialog reguler berada di tengah layar desktop; menu seluler tetap berupa panel dari bawah. `x-ui.dropdown` memakai `<details>`.
 
 SVG ikon mengambil bentuk ikon Lucide dan disimpan lokal agar tidak ada dependensi runtime. Lisensi ISC dan pemberitahuan hak cipta disertakan pada [`licenses/LUCIDE-ISC.txt`](../licenses/LUCIDE-ISC.txt). [shadcn-admin](https://github.com/satnaing/shadcn-admin) menjadi referensi visual berlisensi MIT saja; kode dan asetnya tidak disalin.
 

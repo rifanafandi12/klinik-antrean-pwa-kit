@@ -4,6 +4,10 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 
 ## [Unreleased]
 
+### Fixed
+
+- Memusatkan dialog pada desktop dan memastikan pencarian menu memakai kelas posisi khusus; panel menu seluler tetap menempel di bawah.
+
 ### Changed
 
 - Seeder akun demo lokal/testing dapat memakai `DEMO_USER_PASSWORD` dari `.env` untuk mengatur kata sandi seluruh peran; nilai bawaan tetap acak.
