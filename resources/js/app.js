@@ -1,25 +1,4 @@
-const themeKey = 'klinik-theme';
 const sidebarKey = 'klinik-sidebar-collapsed';
-const validThemes = new Set(['system', 'light', 'dark']);
-
-function storedTheme() {
-    try {
-        const value = window.localStorage.getItem(themeKey);
-
-        return validThemes.has(value) ? value : 'system';
-    } catch {
-        return 'system';
-    }
-}
-
-function applyTheme(theme) {
-    const selected = validThemes.has(theme) ? theme : 'system';
-    document.documentElement.dataset.theme = selected;
-
-    document.querySelectorAll('[data-theme-select]').forEach((select) => {
-        select.value = selected;
-    });
-}
 
 function applySidebarPreference() {
     try {
@@ -35,7 +14,6 @@ function applySidebarPreference() {
     }
 }
 
-applyTheme(storedTheme());
 applySidebarPreference();
 
 function setupDialogsAndNavigation() {
@@ -81,18 +59,6 @@ function setupDialogsAndNavigation() {
                 }
             });
         }
-    });
-
-    document.querySelectorAll('[data-theme-select]').forEach((select) => {
-        select.addEventListener('change', () => {
-            const theme = select.value;
-            applyTheme(theme);
-            try {
-                window.localStorage.setItem(themeKey, theme);
-            } catch {
-                // Tema tetap berlaku sampai halaman ini ditutup.
-            }
-        });
     });
 
     document.addEventListener('click', (event) => {

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="id" data-theme="system">
+<html lang="id">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#345f9e">
-        <meta name="color-scheme" content="light dark">
+        <meta name="color-scheme" content="light">
         <link rel="manifest" href="/manifest.webmanifest">
         <link rel="apple-touch-icon" href="/icons/icon-192.png">
         <title>{{ $title ?? 'Ruang kerja' }} - {{ config('app.name', 'Sistem Antrean Klinik') }}</title>
@@ -68,8 +68,6 @@
                             <div class="min-w-0"><p class="truncate text-xs font-semibold uppercase tracking-[0.13em] text-muted-foreground">{{ $currentPageTitle }}</p><p class="truncate text-sm font-bold text-foreground">{{ auth()->user()->name }}</p></div>
                             <div class="flex shrink-0 items-center gap-2">
                                 <button type="button" data-dialog-open="command-dialog" class="hidden min-h-10 items-center gap-2 rounded-xl border border-border bg-background px-3 text-sm text-muted-foreground hover:bg-muted focus-visible:outline-offset-2 sm:inline-flex" aria-label="Cari menu, pintasan Ctrl K"><x-icon name="search" class="size-4" /><span>Cari menu</span><kbd class="rounded border border-border px-1.5 py-0.5 text-[10px]">Ctrl K</kbd></button>
-                                <label for="theme-select" class="sr-only">Tema tampilan</label>
-                                <select id="theme-select" data-theme-select class="min-h-10 rounded-xl border border-border bg-surface px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><option value="system">Sesuai perangkat</option><option value="light">Terang</option><option value="dark">Gelap</option></select>
                                 <div data-user-menu class="hidden md:block">
                                     <x-ui.dropdown label="Akun">
                                         <div class="border-b border-border px-3 py-2">

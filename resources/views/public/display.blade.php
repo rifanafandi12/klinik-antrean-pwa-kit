@@ -4,21 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#f4f7fc">
+    <meta name="color-scheme" content="light">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <title>Layar Antrean - Sistem Antrean Klinik</title>
     <style>
-        :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0f172a; color: #fff; }
+        :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f4f7fc; color: #142238; }
         body { margin: 0; min-height: 100vh; padding: 3vh 4vw; box-sizing: border-box; }
         h1 { font-size: clamp(2rem, 5vw, 4rem); margin: 0 0 1.5rem; }
         #tickets { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
-        article { border: 2px solid #cbd5e1; border-radius: 1rem; padding: 1.25rem; background: #1e293b; }
+        article { border: 2px solid #d7e0ed; border-radius: 1rem; padding: 1.25rem; background: #fff; }
         article strong { display: block; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.1; }
         article p { font-size: clamp(1.25rem, 3vw, 2rem); margin: .5rem 0 0; }
-        #connection { font-size: 1rem; color: #cbd5e1; }
-        #fullscreen-control { min-height: 2.75rem; border: 2px solid #cbd5e1; border-radius: .5rem; padding: .5rem 1rem; background: #0f766e; color: #fff; font: inherit; font-weight: 700; }
-        #fullscreen-control:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        #connection { font-size: 1rem; color: #46566f; }
+        #fullscreen-control { min-height: 2.75rem; border: 2px solid #345f9e; border-radius: .5rem; padding: .5rem 1rem; background: #345f9e; color: #fff; font: inherit; font-weight: 700; }
+        #fullscreen-control:focus-visible { outline: 3px solid #142238; outline-offset: 3px; }
     </style>
 </head>
 <body>

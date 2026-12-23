@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="id" data-theme="system">
+<html lang="id">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#345f9e">
-        <meta name="color-scheme" content="light dark">
+        <meta name="color-scheme" content="light">
         <link rel="manifest" href="/manifest.webmanifest">
         <link rel="apple-touch-icon" href="/icons/icon-192.png">
         <title>{{ $clinicName ?? 'Layanan Klinik' }} - Sistem Antrean Klinik</title>
@@ -13,7 +13,6 @@
         @endif
     </head>
     <body class="min-h-screen bg-background font-sans text-foreground antialiased">
-        <div class="absolute right-4 top-4 sm:right-6 sm:top-6"><label for="theme-select" class="sr-only">Tema tampilan</label><select id="theme-select" data-theme-select class="min-h-10 rounded-xl border border-border bg-surface px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><option value="system">Sesuai perangkat</option><option value="light">Terang</option><option value="dark">Gelap</option></select></div>
         <a href="#konten" class="sr-only fixed left-4 top-4 z-50 rounded-lg bg-surface px-4 py-3 font-semibold shadow-card focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-ring">Lewati ke konten utama</a>
         <main id="konten" class="mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
             <div class="mx-auto w-full max-w-4xl">

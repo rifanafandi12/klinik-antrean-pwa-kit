@@ -4,28 +4,28 @@ Dokumen ini mencatat keputusan visual dan interaksi pada tahap UI-1. Seluruh tek
 
 ## Arah visual
 
-Antarmuka memakai warna biru tenang, latar abu-biru yang lembut, permukaan putih, batas tipis, dan sudut membulat. Ringkasan memakai kartu metrik dan grafik batang SVG tujuh hari. Halaman operasional yang sudah ada tetap memakai alur dan kebijakan lama; token CSS membuat warna dasar dan permukaannya tetap terbaca pada tema gelap.
+Antarmuka memakai tema terang dengan warna biru tenang, latar abu-biru yang lembut, permukaan putih, batas tipis, dan sudut membulat. Ringkasan memakai kartu metrik dan grafik batang SVG tujuh hari. Semua halaman, termasuk layar antrean dan prosedur offline, memakai skema warna terang.
 
 Palet dasar:
 
-| Token | Terang | Gelap | Pemakaian |
-|---|---|---|---|
-| `background` | `#f4f7fc` | `#0b1220` | Latar halaman |
-| `foreground` | `#142238` | `#eaf0fa` | Teks utama |
-| `surface` | `#ffffff` | `#111c2e` | Kartu dan navigasi |
-| `surface-raised` | `#f8faff` | `#16243a` | Permukaan bertingkat |
-| `border` | `#d7e0ed` | `#2a3b55` | Garis pemisah |
-| `muted-foreground` | `#46566f` | `#b2c2d9` | Teks sekunder |
-| `primary` | `#345f9e` | `#91b5f4` | Aksi utama dan fokus |
-| `destructive` | `#a8201a` | `#ff9389` | Kesalahan dan tindakan berisiko |
+| Token | Nilai | Pemakaian |
+|---|---|---|
+| `background` | `#f4f7fc` | Latar halaman |
+| `foreground` | `#142238` | Teks utama |
+| `surface` | `#ffffff` | Kartu dan navigasi |
+| `surface-raised` | `#f8faff` | Permukaan bertingkat |
+| `border` | `#d7e0ed` | Garis pemisah |
+| `muted-foreground` | `#46566f` | Teks sekunder |
+| `primary` | `#345f9e` | Aksi utama dan fokus |
+| `destructive` | `#a8201a` | Kesalahan dan tindakan berisiko |
 
-Tema awal mengikuti pengaturan perangkat. Pilihan terang, gelap, atau sistem disimpan pada `localStorage` dengan kunci `klinik-theme`; preferensi ciut menu disimpan terpisah. Jika penyimpanan browser tidak tersedia, halaman tetap berjalan dengan tema sistem dan menu terbuka.
+Seluruh halaman memakai tema terang tanpa mengikuti pengaturan warna perangkat. Tidak ada pemilih atau penyimpanan preferensi tema. Preferensi menu samping yang ciut tetap disimpan terpisah; jika penyimpanan browser tidak tersedia, menu tetap terbuka.
 
 ## Layout dan navigasi
 
 - `GET /` adalah portal publik minim data: tautan Daftar Online, Cek Tiket, Masuk Petugas, dan nama klinik dari pengaturan bila tersedia. Portal tidak memuat statistik, daftar, nilai pasien, audit, atau operasi.
 - Pengguna yang sudah login dan membuka `/` diarahkan langsung ke `/dashboard`. Login berhasil juga diarahkan ke `/dashboard`; rute dashboard dan halaman operasional tetap memakai autentikasi aktif dan Gate/Policy yang sama.
-- Desktop memakai menu samping yang dapat diciutkan, header dengan judul halaman dan nama petugas, menu akun berisi lencana peran, pemilih tema, dan pencarian menu `Ctrl+K`. Pencarian hanya mengarah ke halaman yang diizinkan; tidak menjalankan aksi.
+- Desktop memakai menu samping yang dapat diciutkan, header dengan judul halaman dan nama petugas, menu akun berisi lencana peran, dan pencarian menu `Ctrl+K`. Pencarian hanya mengarah ke halaman yang diizinkan; tidak menjalankan aksi.
 - Navigasi bawah seluler: registrar Beranda, Pasien, Antrean, Menu; perawat Beranda, Antrean, Menu; manajer Beranda, Laporan, Menu; admin Beranda, Antrean, Pasien, Menu. Pilihan dibentuk dengan Gate/ability, sedangkan seluruh halaman tujuan tetap mengotorisasi permintaan.
 - Dashboard menampilkan ubin akses cepat yang sama-sama dibatasi Gate: perawat hanya melihat antrean; registrar melihat pasien, pendaftaran kunjungan, dan antrean; manajer melihat laporan; admin melihat menu operasional dan administrasi.
 - Tautan aktif pada navigasi samping dan navigasi bawah memakai `aria-current="page"` serta penanda warna dan latar.
@@ -42,7 +42,7 @@ Komponen anonim di `resources/views/components`:
 
 SVG ikon mengambil bentuk ikon Lucide dan disimpan lokal agar tidak ada dependensi runtime. Lisensi ISC dan pemberitahuan hak cipta disertakan pada [`licenses/LUCIDE-ISC.txt`](../licenses/LUCIDE-ISC.txt). [shadcn-admin](https://github.com/satnaing/shadcn-admin) menjadi referensi visual berlisensi MIT saja; kode dan asetnya tidak disalin.
 
-Nama ikon yang didukung `x-icon`: `activity`, `alert`, `arrow-right`, `arrow-up-right`, `audit`, `building`, `calendar`, `chart`, `check`, `check-circle`, `clock`, `close`, `collapse`, `command`, `counters`, `dashboard`, `departments`, `doctors`, `expand`, `home`, `logout`, `menu`, `monitor`, `moon`, `password`, `patients`, `plus`, `queue`, `reports`, `schedules`, `search`, `settings`, `shield`, `sparkles`, `sun`, `ticket`, `users`, `visits`.
+Nama ikon yang didukung `x-icon`: `activity`, `alert`, `arrow-right`, `arrow-up-right`, `audit`, `building`, `calendar`, `chart`, `check`, `check-circle`, `clock`, `close`, `collapse`, `command`, `counters`, `dashboard`, `departments`, `doctors`, `expand`, `home`, `logout`, `menu`, `monitor`, `password`, `patients`, `plus`, `queue`, `reports`, `schedules`, `search`, `settings`, `shield`, `sparkles`, `ticket`, `users`, `visits`.
 
 ## Dashboard dan data
 
@@ -62,10 +62,9 @@ Ringkasan audit untuk admin hanya membaca aksi dan waktu, tanpa nama pengguna, s
 
 Kontras dihitung dari luminansi relatif warna CSS untuk teks normal (ambang AA 4,5:1). Semua pasangan yang ditinjau melampaui ambang tersebut.
 
-| Tema | Teks utama/latar | Teks sekunder/latar | Teks/tombol utama | Ikon/permukaan tint | Status antrean terendah |
-|---|---:|---:|---:|---:|---:|
-| Terang | 14,86:1 | 6,93:1 | 6,41:1 | 5,40:1 | 7,11:1 |
-| Gelap | 16,35:1 | 10,35:1 | 8,30:1 | 6,57:1 | 8,96:1 |
+| Teks utama/latar | Teks sekunder/latar | Teks/tombol utama | Ikon/permukaan tint | Status antrean terendah |
+|---:|---:|---:|---:|---:|
+| 14,86:1 | 6,93:1 | 6,41:1 | 5,40:1 | 7,11:1 |
 
 ## CSP dan interaksi JavaScript
 
@@ -73,15 +72,15 @@ Interaksi antarmuka kecil memakai event listener pada `resources/js/app.js`; tid
 
 ## Pemeriksaan visual
 
-Gunakan Lighthouse pada portal, login, dan dashboard dengan viewport ponsel 375 px, tablet 768 px, dan desktop 1280 px. Periksa tema terang dan gelap, menu samping ciut, navigasi bawah, fokus keyboard, dialog tiket, grafik, keadaan kosong, dan konsol peramban. Angka pengukuran UI-1 dan batasan perangkat tercatat pada `docs/07-TESTING.md`.
+Gunakan Lighthouse pada portal, login, dan dashboard dengan viewport ponsel 375 px, tablet 768 px, dan desktop 1280 px. Periksa tema terang, menu samping ciut, navigasi bawah, fokus keyboard, dialog tiket, grafik, keadaan kosong, dan konsol peramban. Angka pengukuran UI-1 dan batasan perangkat tercatat pada `docs/07-TESTING.md`.
 
-Tangkapan layar portal dan dashboard UI-1 dibuat dengan Chromium pada viewport tepat 375, 768, dan 1280 piksel, untuk tema terang dan gelap. Data di tangkapan layar hanya data sintetis; tidak ada nilai pasien.
+Tangkapan layar aktif untuk portal dan dashboard hanya memakai tema terang. Beberapa berkas gelap dari eksperimen UI-1 terdahulu tetap tersimpan sebagai arsip, tetapi bukan bagian dari tampilan atau pemeriksaan produk saat ini. Data tangkapan layar hanya sintetis; tidak ada nilai pasien.
 
-| Halaman | Viewport | Terang | Gelap |
-|---|---|---|---|
-| Portal | 375 × 900 | [Lihat](screenshots/ui-1/portal-375-light.png) | [Lihat](screenshots/ui-1/portal-375-dark.png) |
-| Portal | 768 × 900 | [Lihat](screenshots/ui-1/portal-768-light.png) | [Lihat](screenshots/ui-1/portal-768-dark.png) |
-| Portal | 1280 × 900 | [Lihat](screenshots/ui-1/portal-1280-light.png) | [Lihat](screenshots/ui-1/portal-1280-dark.png) |
-| Dashboard | 375 × 900 | [Lihat](screenshots/ui-1/dashboard-375-light.png) | [Lihat](screenshots/ui-1/dashboard-375-dark.png) |
-| Dashboard | 768 × 900 | [Lihat](screenshots/ui-1/dashboard-768-light.png) | [Lihat](screenshots/ui-1/dashboard-768-dark.png) |
-| Dashboard | 1280 × 900 | [Lihat](screenshots/ui-1/dashboard-1280-light.png) | [Lihat](screenshots/ui-1/dashboard-1280-dark.png) |
+| Halaman | Viewport | Tampilan |
+|---|---|---|
+| Portal | 375 × 900 | [Lihat](screenshots/ui-1/portal-375-light.png) |
+| Portal | 768 × 900 | [Lihat](screenshots/ui-1/portal-768-light.png) |
+| Portal | 1280 × 900 | [Lihat](screenshots/ui-1/portal-1280-light.png) |
+| Dashboard | 375 × 900 | [Lihat](screenshots/ui-1/dashboard-375-light.png) |
+| Dashboard | 768 × 900 | [Lihat](screenshots/ui-1/dashboard-768-light.png) |
+| Dashboard | 1280 × 900 | [Lihat](screenshots/ui-1/dashboard-1280-light.png) |

@@ -10,6 +10,7 @@ Format mengikuti Keep a Changelog dan penomoran semantik.
 
 ### Changed
 
+- Menghapus pemilih dan perilaku tema gelap; seluruh halaman aplikasi, layar antrean, dan prosedur offline kini menetapkan skema terang.
 - Seeder akun demo lokal/testing dapat memakai `DEMO_USER_PASSWORD` dari `.env` untuk mengatur kata sandi seluruh peran; nilai bawaan tetap acak.
 
 ### Added

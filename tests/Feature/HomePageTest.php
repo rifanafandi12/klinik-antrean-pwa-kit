@@ -68,6 +68,26 @@ it('renders dialog styling hooks for centered desktop dialogs and the mobile she
         ->and($styles)->toContain('.ui-dialog {', 'position: fixed;', 'inset: 0;', 'margin: auto;');
 });
 
+it('keeps the portal and dashboard in a light-only color scheme', function (): void {
+    $portal = $this->get('/')->assertOk();
+    $user = User::factory()->create(['role' => Role::Admin]);
+    $dashboard = $this->actingAs($user)->get('/dashboard')->assertOk();
+    $styles = file_get_contents(resource_path('css/app.css')) ?: '';
+    $scripts = file_get_contents(resource_path('js/app.js')) ?: '';
+    $display = file_get_contents(resource_path('views/public/display.blade.php')) ?: '';
+    $offline = file_get_contents(public_path('offline.html')) ?: '';
+
+    foreach ([$portal->getContent(), $dashboard->getContent()] as $page) {
+        expect($page)->toContain('<meta name="color-scheme" content="light">')
+            ->not->toContain('data-theme-select', 'value="dark"', 'content="light dark"');
+    }
+
+    expect($styles)->not->toContain('prefers-color-scheme', 'data-theme', 'color-scheme: dark')
+        ->and($scripts)->not->toContain('klinik-theme', 'data-theme-select', 'validThemes')
+        ->and($display)->toContain('color-scheme: light')->not->toContain('color-scheme: dark', '#0f172a', '#1e293b')
+        ->and($offline)->toContain('color-scheme: light')->not->toContain('prefers-color-scheme: dark');
+});
+
 it('redirects authenticated users from the public root to the protected dashboard', function (): void {
     $user = User::factory()->create();
 
